@@ -1,0 +1,139 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>crompton-led-bulb-teardown report social image</title>
+  <style>
+    /* The second social media image for crompton-led-bulb-teardown, for
+       posting to X and LinkedIn alongside the title card: the report itself
+       instead of a headline. Left is the cover of the public report
+       (TD-2026-CRM-001-RPT rev 1.6.1, page 1 rendered at 300 dpi and cut to
+       its type area, src/assets/cards/crompton-report-cover.png), right is
+       the annotated driver figure from page 16 of the same PDF with the
+       report's own caption under it, cut from that page rendered at 337 dpi
+       (the embedded figure's native resolution, so it is not resampled) into
+       src/assets/cards/crompton-driver-figure.jpg.
+       Both sit on white sheets so they read as pages on either ground; the
+       light ground is the site's --surface rather than --bg, so the sheets
+       have an edge without leaning on the shadow.
+       Rendered by scripts/render-diagram.mjs at 1600x900 in both themes and
+       copied to public/blog/crompton-led-bulb-teardown-report-social-{light,dark}.png. */
+    @font-face {
+      font-family: 'Space Grotesk';
+      src: url('../public/fonts/space-grotesk-var.woff2') format('woff2-variations');
+      font-weight: 300 700;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('../public/fonts/jetbrains-mono-400.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'JBM Word';
+      src: url('../public/fonts/jetbrains-mono-700.woff2') format('woff2');
+      font-weight: 700;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#F1F1F3, #09090B);
+      --copper: light-dark(#A75F14, #D08F39);
+      --text: light-dark(#0A0A0A, #EDEDEF);
+      --text-dim: light-dark(#57575E, #9B9BA5);
+      --sheet-edge: light-dark(rgba(10, 10, 10, 0.10), rgba(255, 255, 255, 0.0));
+      --sheet-shadow: light-dark(rgba(10, 10, 10, 0.14), rgba(0, 0, 0, 0.6));
+      --sans: 'Space Grotesk', -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); }
+    .canvas {
+      position: relative;
+      width: 1600px;
+      height: 900px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow: hidden;
+    }
+    .head, .foot {
+      position: absolute;
+      left: 64px; right: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .head { top: 34px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand svg { display: block; }
+    .word {
+      font-family: 'JBM Word', var(--mono);
+      font-weight: 700;
+      font-size: 34px;
+      letter-spacing: -0.02em;
+    }
+    .kind {
+      font-family: var(--mono);
+      font-size: 22px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+    .body {
+      position: absolute;
+      left: 64px; right: 64px; top: 108px; bottom: 84px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 36px;
+    }
+    .sheet {
+      flex: none;
+      height: 100%;
+      background: #FFFFFF;
+      border-radius: 4px;
+      box-shadow:
+        0 0 0 1px var(--sheet-edge),
+        0 2px 4px var(--sheet-shadow),
+        0 18px 44px var(--sheet-shadow);
+      overflow: hidden;
+    }
+    .sheet img { display: block; height: 100%; width: auto; }
+    .sheet.figure { padding: 14px; }
+    .foot {
+      bottom: 28px;
+      font-family: var(--mono);
+      font-size: 22px;
+    }
+    .url { color: var(--copper); }
+    .doc { color: var(--text-dim); font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="head">
+      <div class="brand">
+        <svg width="40" height="40" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="5.25" fill="none" stroke="#b87333" stroke-width="2.25" />
+          <path d="M16 5.75v5M16 21.25v5M5.75 16h5M21.25 16h5" stroke="#b87333" stroke-width="2.25" />
+        </svg>
+        <span class="word">copperhead</span>
+      </div>
+      <span class="kind">Teardown</span>
+    </div>
+
+    <div class="body">
+      <div class="sheet cover">
+        <img src="../src/assets/cards/crompton-report-cover.png" alt="">
+      </div>
+      <div class="sheet figure">
+        <img src="../src/assets/cards/crompton-driver-figure.jpg" alt="">
+      </div>
+    </div>
+
+    <div class="foot">
+      <span class="url">copperhead.sh</span>
+      <span class="doc">TD-2026-CRM-001 · rev 1.6.1 · public report</span>
+    </div>
+  </div>
+</body>
+</html>

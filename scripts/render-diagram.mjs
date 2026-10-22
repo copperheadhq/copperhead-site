@@ -18,6 +18,10 @@
 //                                size instead of the whole diagram scaled
 //                                down past legibility
 //
+// A page named diagrams/<slug>-og.html is a post's share card and nothing
+// else: one render at 1200x630, dark only like the one above, straight to
+// public/blog/<slug>-og.png for the post's ogImage frontmatter.
+//
 // Needs a Chromium, found the same way as shots.mjs.
 
 import { chromium } from 'playwright-core';
@@ -46,6 +50,7 @@ const html = resolve(process.argv[2] ?? 'diagrams/social-flow.html');
 const out = resolve(process.argv[3] ?? html.replace(/\.html$/, ''));
 if (!existsSync(html)) throw new Error(`No such page: ${html}`);
 const isSocialFlow = out === resolve('diagrams/social-flow');
+const ogSlug = html.match(/\/diagrams\/([\w-]+)-og\.html$/)?.[1];
 
 const browser = await chromium.launch({ executablePath: findChromium() });
 
@@ -71,7 +76,14 @@ async function shoot({ variant, width, height, theme, path }) {
 }
 
 try {
-  for (const theme of ['light', 'dark']) {
+  if (ogSlug) {
+    await shoot({
+      width: 1200, height: 630, theme: 'dark',
+      path: resolve(`public/blog/${ogSlug}-og.png`),
+    });
+  }
+
+  for (const theme of ogSlug ? [] : ['light', 'dark']) {
     const size = isSocialFlow ? { width: 1280, height: 960 } : { width: 1600, height: 900 };
     await shoot({ ...size, theme, path: `${out}-${theme}.png` });
 
