@@ -75,4 +75,4 @@ Memory must be *dual-written*: every constraint lands simultaneously in human-re
 - LLM usage profile: long agentic tool-use loops (up to ~40 turns/run) with moderate context (design docs < ~2k lines + tool results); estimated $0.10–1.00 per `do` run; `create` pipeline runs are 5–10x that. Credits directly fund the free open source tier and demo/benchmark runs
 - Verification-first architecture makes LLM output auditable: every claim the agent makes is checked by deterministic tooling (ERC, DRC, spec validation, drift checks, firmware compilation)
 - Proof of work: Open Telegraph, a real ESP32-S3 board designed with this workflow, fully public — github.com/animesh-chouhan/open-telegraph
-- Built at Antler Crackathon, Bengaluru, July 2026. Contact: chouhanindustries@outlook.com
+- Built at Antler Crackathon, Bengaluru, July 2026. Contact: animesh@copperhead.sh
