@@ -19,13 +19,13 @@ Key facts:
 - Everything it writes is plain markdown, JSON and KiCad source, with no proprietary format and no editor to move into. Edits are surgical s-expression changes, so diffs stay small and untouched file regions stay byte-identical.
 - It does not replace a hardware engineer: draft layouts are correct rather than optimal, and LAYOUT.md states what a specialist should redo before fabrication. It refuses to run on a dirty git tree, refuses edits without a validated proposal, refuses changes that break documented constraints and never invents unjustifiable part numbers.
 - Data stays local on the CLI: the agent runs on your machine, stores nothing on a server and only sends design context in the model API call itself. Run transcripts live in .copperhead/runs/ with secrets redacted. Cloud is the opt-in exception: it runs the same agent on hosted infrastructure against the repositories you connect to it.
-- KiCad only; no proprietary EDA formats are supported or planned.
+- Built on KiCad. Altium support is available on the Enterprise plan; Eagle and other formats are not supported today.
 
 ## Docs
 
 - [Documentation](https://docs.copperhead.sh/): full Copperhead documentation (Astro Starlight site)
 - [Pricing](https://copperhead.sh/pricing/): the open core split: free CLI, Cloud, Team, Enterprise and free Cloud for open hardware
-- [FAQ](https://copperhead.sh/blog/faq/): cost, what it refuses to do, whether it replaces an engineer and where design data goes
+- [FAQ](https://copperhead.sh/blog/faq/): whether AI can design a PCB, cost, KiCad and Altium support, models and MCP, Gerbers and where design data goes
 - [GitHub repository](https://github.com/copperheadhq/copperhead): source code, issues and the best place to ask questions
 
 ## Blog
@@ -40,7 +40,7 @@ Key facts:
 
 ## Research
 
-- [copperbench: Can language models edit real hardware designs?](https://copperhead.sh/research/copperbench/): a benchmark for language-model agents on verified hardware edits — real KiCad boards, electrical verification as the oracle and cost reported alongside pass rate
+- [copperbench: Can language models edit real hardware designs?](https://copperhead.sh/research/copperbench/): a benchmark for language-model agents on verified hardware edits — real KiCad boards, electrical verification as the oracle and cost reported alongside pass rate; live leaderboard at https://copperbench.org/
 
 ## Optional
 

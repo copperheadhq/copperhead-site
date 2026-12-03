@@ -88,6 +88,15 @@ const research = defineCollection({
     /** The repository holding the code, fixtures or data the article describes. */
     code: z.string().optional(),
     /**
+     * A live site the work has its own home on, such as a benchmark's
+     * leaderboard. Shown in the masthead as a callout with a button, so a
+     * reader who came for the results finds them before the method, and
+     * listed first under Resources. `text` is the callout's one sentence.
+     */
+    website: z
+      .object({ href: z.string().url(), label: z.string(), text: z.string() })
+      .optional(),
+    /**
      * The article's card on the research index, in either of the blog's two
      * forms (see `cover` on the blog collection above). For a paper this is
      * usually a 16:9 crop of its first page, title block on top, from public/.

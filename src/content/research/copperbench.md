@@ -5,10 +5,14 @@ date: 2026-07-30
 kind: "Method"
 # status: "Method published, no matrix run yet"
 keywords: ["benchmarks", "language-model agents", "hardware design", "KiCad", "electrical verification", "reproducibility"]
-# The LaTeX source. Point this at the PDF once one is published; the label on
-# the page follows the extension.
-paper: "https://github.com/copperheadhq/copperbench/tree/main/paper"
+# The PDF that copperbench's paper workflow builds on main and pushes to the
+# paper-pdf branch. The label on the page follows the extension.
+paper: "https://github.com/copperheadhq/copperbench/blob/paper-pdf/copperbench.pdf"
 code: "https://github.com/copperheadhq/copperbench"
+website:
+  href: "https://copperbench.org/"
+  label: "Leaderboard"
+  text: "Graded runs are published on copperbench.org, scored by the rules this article describes, with every result record behind each number."
 cover: "/research/copperbench-cover.webp"
 coverAlt: "The top of the copperbench whitepaper's first page: its title, author line, date and the start of the abstract."
 ---
@@ -16,9 +20,9 @@ coverAlt: "The top of the copperbench whitepaper's first page: its title, author
 ![copperbench whitepaper](/research/copperbench-whitepaper-p1.png)
 
 _The first page of the
-[whitepaper](https://github.com/copperheadhq/copperbench/blob/main/paper/main.pdf).
-Every number in its results sections is generated from released result records, and a
-literal numeral there fails the build._
+[whitepaper](https://github.com/copperheadhq/copperbench/blob/paper-pdf/copperbench.pdf).
+The standard requires every number in its results sections to be generated from
+released result records, with a literal numeral there failing the build._
 
 Benchmarks for coding agents rest on a convenient property of software: the artifact
 under change carries its own oracle. SWE-bench can ask whether a patch makes a
@@ -45,10 +49,13 @@ it, that it refuses a request which breaks a recorded budget and cites the
 arithmetic. The only way to check any of it is to point the tool at a real board and
 grade what comes out.
 
-This article describes the standard. It does not report results, because the matrix
-has not been run; see [Status](#status) at the end. The method
-is published first because a measurement standard that arrives together with its
-first favourable numbers is one nobody had the chance to argue with beforehand.
+This article describes the standard. When it was first published nothing had been
+run, and the method came first on purpose: a measurement standard that arrives
+together with its first favourable numbers is one nobody had the chance to argue with
+beforehand. Graded runs have since been published on the
+[copperbench leaderboard](https://copperbench.org/). The numbers live there rather
+than here, and [Status](#status) at the end says what has been measured and what has
+not.
 
 ## Design principles
 
@@ -157,7 +164,7 @@ and project-local library tables pointing at them. Every count came back identic
 26 errors, 741 warnings, one DRC error. Vendoring libraries suppresses
 library-resolution _warnings_. Library resolution was not the blocker.
 
-Four fixtures are vendored so far, across three unrelated origins, spanning a
+Five fixtures are vendored so far, from four unrelated origins, spanning a
 twelve-component breakout to a ten-sheet SoM baseboard. A benchmark drawn entirely
 from one organisation's boards would measure how well models handle that
 organisation's conventions.
@@ -321,16 +328,40 @@ model.
 
 ## Status
 
-What exists today: the standard, the JSON schemas, the fixture policy and the
-measured sweep behind it, four vendored fixtures, two fully worked tasks and the
-whitepaper skeleton wired to generated tables.
+_Updated December 2026. The article was published in July, before anything had been
+run. This section describes the project as it stands at suite 0.8.0._
 
-What does not exist yet: the runner, the scorer, the validator and the number
-generator are specified but unimplemented. **No model matrix has been run.** There
-are no results on this page, there is no leaderboard and nothing here should be read
-as a claim about how any model performs.
+The loop now runs end to end. The validator, the sandbox, the three evidence readers,
+the scorer, append-only result records and offline re-scoring are implemented and
+tested without a provider. Five fixtures and seven tasks are in the suite, among them
+edits, refusals and two layout tasks. Each task is checked against a no-op run and a
+reference solution before any model is pointed at it. Models run through Copperhead
+on Claude Code logins, the Anthropic API, Azure OpenAI and Vertex AI.
 
-The standard, the fixtures and the tasks are public at
-[copperbench](https://github.com/copperheadhq/copperbench).
-The most useful thing anyone can do with them right now is find the place where the
-grading is wrong, before it has been used to grade anything.
+The graded runs are on the [copperbench leaderboard](https://copperbench.org/). The
+numbers stay there rather than on this page, so the article cannot drift from the
+records behind them. At suite 0.8.0 the comparable set is ten models, three runs each,
+on three tasks. All three sit on one board, the TPS5430 buck converter from
+Copperhead's own repository, whose schematic Copperhead's engine drafted. That is
+narrow, and it is the situation the fixture policy above warns about: a result drawn
+from one organisation's board measures that organisation's conventions. Read the
+current table as a first measurement on one design.
+
+Cost per passing task is reported for the priced routes only. Saved-login runs carry
+no cost by design, and Gemini runs on Vertex AI record none until Copperhead counts
+the thinking tokens Vertex reports outside the completion count.
+
+Several parts of the standard described above are not implemented yet. Four assertion
+types still report `unevaluable` instead of guessing. The failure classifier is a
+first cut and cannot reach all eleven categories. There are no `create`, `sync` or
+`flag` tasks and no mutated variants, so the variant gap is not reported. The
+generated `LEADERBOARD.md` with its regeneration check, the paper's generated tables
+and the claim check over its results sections are still to come. Agent records cannot
+yet be re-scored on another machine either, because the sandbox a run wrote stays on
+the machine that ran it. That is the distance between the first design principle and
+what a stranger can do today.
+
+The standard, the fixtures, the tasks and every result record are public at
+[copperbench](https://github.com/copperheadhq/copperbench). The most useful thing
+anyone can do with them is still to find the place where the grading is wrong. It has
+now been used to grade something, so a mistake found there moves a published number.

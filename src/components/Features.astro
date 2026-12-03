@@ -65,12 +65,14 @@ const stages = [
 
 <section id="features">
   <div class="wrap">
-    <h2 class="section-title">Eight stages, start to finish.</h2>
-    <p class="section-intro">
-      You write the brief. Copperhead runs the stages in order, each one its
-      own agent run. A stage has to leave its artifact on disk before the next
-      starts. If a gate fails, the run stops there.
-    </p>
+    <div class="sx-head">
+      <h2 class="section-title">Eight stages, start to finish.</h2>
+      <p class="section-intro">
+        You write the brief. Copperhead runs the stages in order, each one its
+        own agent run. A stage has to leave its artifact on disk before the
+        next starts. If a gate fails, the run stops there.
+      </p>
+    </div>
 
     <div class="pipeline">
       <div class="pad">
@@ -119,8 +121,8 @@ const stages = [
       </li>
     </ul>
 
-    <!-- The arrow is drawn rather than set as a glyph, on Hero.astro's rule:
-         the font subsets do not carry it. -->
+    <!-- The arrow is drawn rather than set as a glyph, on the rule in the
+         README's Typography section: the font subsets do not carry it. -->
     <a class="readmore" href="/blog/from-brief-to-gerbers">
       Read the stage-by-stage walkthrough<svg
         class="arrow"
@@ -147,10 +149,6 @@ const stages = [
      viewports to wrap on the container as before. */
   .section-title {
     max-width: none;
-  }
-
-  .pipeline {
-    margin-top: 3.25rem;
   }
 
   /* ---- the two end pads ---- */
@@ -394,10 +392,6 @@ const stages = [
   }
 
   @media (max-width: 620px) {
-    .pipeline {
-      margin-top: 2.25rem;
-    }
-
     .stages {
       grid-template-columns: 1fr;
     }

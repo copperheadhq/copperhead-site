@@ -1,0 +1,209 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>copperhead.sh share card</title>
+  <style>
+    /* The site's link preview (siteCard in src/config.ts), rendered by
+       scripts/render-site-og.mjs at 1200x630 into public/og-image.jpg. Dark
+       only: a dark card holds its edges in light and dark feeds.
+
+       What it says, in the order a thumbnail is read: the name, the line the
+       site is titled with, then the homepage's own prompt box holding the
+       request the board on the right answers. The box copies the hero's
+       (Hero.astro: the pill panel, the "Ask Copperhead to design" lead, the
+       copper Start building button), so the card shows the first thing the
+       page asks of a visitor. The prompt is written from the board's README:
+       the STM32 data logger, copperhead on its silkscreen, shown from the top
+       and upright. The picture is a studio render rather than a CAD one
+       (src/assets/boards/stm32-data-logger-studio.png): the board's own 3D
+       model, exported by kicad-cli from its .kicad_pcb with the reference
+       designators hidden and the ground pour left out, then lit in three.js
+       under a smoked, see-through mask so the routed copper shows through,
+       with gold pads and soft shadows. Four connector and switch bodies the
+       local 3D library lacks are stand-ins of the same kind and size.
+
+       X shows this image with only the domain over it, no title or
+       description, so the card carries the whole message itself. WhatsApp and
+       iMessage crop small previews toward the centre, which here lands on the
+       prompt box and the board's left half. */
+    @font-face {
+      font-family: 'Space Grotesk';
+      src: url('../public/fonts/space-grotesk-var.woff2') format('woff2-variations');
+      font-weight: 300 700;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('../public/fonts/jetbrains-mono-400.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'DM Sans';
+      src: url('../public/fonts/dm-sans-500.woff2') format('woff2');
+      font-weight: 400 500;
+    }
+    @font-face {
+      font-family: 'JBM Word';
+      src: url('../public/fonts/jetbrains-mono-700.woff2') format('woff2');
+      font-weight: 700;
+    }
+    :root {
+      --bg: #09090B;
+      --panel: #111114;
+      --line: #26262C;
+      --copper: #D08F39;
+      --green: #3FAF7A;
+      --text: #EDEDEF;
+      --text-dim: #9B9BA5;
+      --sans: 'Space Grotesk', -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); }
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow: hidden;
+    }
+
+    /* A via field, faint, so the ground reads as a board and not a void. It
+       fades out under the text column, which keeps the headline on flat black. */
+    .vias {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(208, 143, 57, 0.22) 1.6px, transparent 2px);
+      background-size: 28px 28px;
+      background-position: 14px 14px;
+      -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 70%);
+      mask-image: linear-gradient(90deg, transparent 30%, #000 70%);
+    }
+    .glow {
+      position: absolute;
+      left: 640px; top: -60px;
+      width: 640px; height: 760px;
+      background: radial-gradient(closest-side, rgba(208, 143, 57, 0.24), transparent);
+    }
+
+    /* Upright and seen from above. Square corners: it is a routed board, not
+       an app icon. */
+    .board {
+      position: absolute;
+      left: 760px; top: 40px;
+      width: 393px; height: 550px;
+      box-shadow:
+        0 0 0 1.5px rgba(208, 143, 57, 0.35),
+        0 28px 60px rgba(0, 0, 0, 0.75);
+    }
+    .board img { display: block; width: 100%; height: 100%; }
+
+    .brand {
+      position: absolute;
+      left: 64px; top: 52px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .brand svg { display: block; }
+    .word {
+      font-family: 'JBM Word', var(--mono);
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: -0.02em;
+    }
+
+    .title {
+      position: absolute;
+      left: 64px; top: 132px;
+      font-size: 78px;
+      font-weight: 600;
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+    }
+    .title em { font-style: normal; color: var(--copper); }
+
+    /* The hero's prompt box, grown to hold a whole brief: the same panel,
+       line and lift, the radius kept round for three lines of text, and the
+       send button at its foot where a multi-line box puts it. */
+    .prompt {
+      position: absolute;
+      left: 64px; top: 340px;
+      width: 640px;
+      padding: 20px 20px 16px 24px;
+      background: var(--panel);
+      border: 1.5px solid #3A3A43;
+      border-radius: 26px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      font-family: 'DM Sans', var(--sans);
+    }
+    .prompt p {
+      font-size: 23px;
+      line-height: 1.42;
+      color: var(--text);
+      letter-spacing: -0.005em;
+    }
+    .prompt .lead { color: var(--text-dim); }
+    .caret {
+      display: inline-block;
+      width: 2px; height: 1.05em;
+      margin-left: 2px;
+      vertical-align: -0.16em;
+      background: var(--copper);
+    }
+    .send {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+    .send span {
+      display: inline-flex; align-items: center; gap: 9px;
+      height: 44px;
+      padding: 0 18px 0 20px;
+      border-radius: 999px;
+      background: var(--copper);
+      color: #17120C;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .foot {
+      position: absolute;
+      left: 64px; bottom: 46px;
+      font-family: var(--mono);
+      font-size: 20px;
+      letter-spacing: 0.02em;
+      color: var(--text-dim);
+    }
+    .foot b { font-weight: 400; color: var(--copper); }
+  </style>
+</head>
+<body>
+  <div class="canvas" id="card">
+    <div class="vias"></div>
+    <div class="glow"></div>
+    <div class="board">
+      <img src="../src/assets/boards/stm32-data-logger-studio.png" alt="">
+    </div>
+
+    <div class="brand">
+      <svg width="36" height="36" viewBox="4.625 4.625 22.75 22.75">
+        <circle cx="16" cy="16" r="5.25" fill="none" stroke="#D08F39" stroke-width="2.25" />
+        <path d="M16 5.75v5M16 21.25v5M5.75 16h5M21.25 16h5" stroke="#D08F39" stroke-width="2.25" />
+      </svg>
+      <span class="word">copperhead</span>
+    </div>
+
+    <h1 class="title">Cursor for<br>circuit boards<em>.</em></h1>
+
+    <div class="prompt">
+      <p><span class="lead">Ask Copperhead to design</span> a pocket data logger that records temperature, humidity, pressure and motion to microSD for months on one LiPo cell<i class="caret"></i></p>
+      <div class="send"><span>Start building
+        <svg viewBox="0 0 16 16" width="17" height="17"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 13V3.5M4.5 7 8 3.5 11.5 7"/></svg>
+      </span></div>
+    </div>
+
+    <div class="foot">Open source · <b>copperhead.sh</b></div>
+  </div>
+</body>
+</html>

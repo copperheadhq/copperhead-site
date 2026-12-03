@@ -10,7 +10,7 @@ deck: "/Copperhead.pdf"
 
 import FileBlock from "../../components/FileBlock.astro";
 import InstallBlock from "../../components/InstallBlock.astro";
-import { speakerBrief, quickstart } from "../../config";
+import { exampleBrief, quickstart } from "../../config";
 
 Most Claude demos are software. This one is a circuit board.
 
@@ -161,7 +161,7 @@ Copperhead is open source and now live at [copperhead.sh](/). Docs:
 
 <InstallBlock lines={quickstart} />
 
-<FileBlock name="brief.md" code={speakerBrief} lang="md" />
+<FileBlock name="brief.md" code={exampleBrief} lang="md" />
 
 Everything it writes is plain markdown, JSON and KiCad source. There is no
 proprietary format and no editor to move into.

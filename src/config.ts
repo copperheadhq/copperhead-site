@@ -19,11 +19,22 @@ export const site = 'https://copperhead.sh';
  * literals a directory apart is how a page ends up unfurling one picture and
  * telling search engines about another.
  */
-export const siteCard = '/og-image.png';
+export const siteCard = '/og-image.jpg';
+
+/**
+ * The hosted platform's address. PUBLIC_APP_URL overrides it for a build that
+ * should point at a local copy of the cloud app:
+ *
+ *   PUBLIC_APP_URL=http://localhost:3000/ npm run build
+ *
+ * Unset, as in CI and production, it is app.copperhead.sh. Ends in a slash, so
+ * paths join on to it.
+ */
+const app = (import.meta.env?.PUBLIC_APP_URL || 'https://app.copperhead.sh/').replace(/\/?$/, '/');
 
 export const links = {
   repo,
-  // Primary navbar CTA ("Let's talk") — books a Copperhead demo call.
+  // Primary navbar CTA ("Book a demo") — books a Copperhead demo call.
   getStarted: 'https://cal.com/animeshchouhan/demo-copperhead',
   // The blog now lives on this site (spec §non-goals said chouhan.ai; superseded).
   // The docs are a separate Astro Starlight site on GitHub Pages (source: repo
@@ -36,7 +47,14 @@ export const links = {
   // site links to it and does nothing else with it: cloud SPEC §3.1 scopes
   // copperhead-site to "links only" and forbids auth code, a Supabase client
   // or any secret landing here.
-  app: 'https://app.copperhead.sh/',
+  app,
+  // A new conversation in the app, open to a visitor with no account: the
+  // guest chat (copperhead-cloud, openspec guest-conversations). A prompt goes
+  // along as #prompt=<percent-encoded text>, which the app reads once. For a
+  // visitor with no account it is their first message, sent because they
+  // pressed build on this site. A signed-in visitor is sent on to the
+  // console's start board with the prompt in its box.
+  newChat: `${app}new`,
   demoVideo: '/copperhead-demo.mp4',
   telegraphRepo: 'https://github.com/animesh-chouhan/open-telegraph',
   buildStory: 'https://chouhan.ai/building-with-claude',
@@ -45,6 +63,11 @@ export const links = {
   // The code and data behind the research articles, one folder per study. A
   // research article without its own `code` repo falls back to this one.
   researchRepo: 'https://github.com/copperheadhq/copperhead-research',
+  // copperbench's live leaderboard: language-model agents graded on real KiCad
+  // edits. Its own domain (source: copperheadhq/copperbench, wrangler.jsonc),
+  // kept apart from this site so the benchmark reads as neutral. The research
+  // article on this site describes the method; this is where the results are.
+  copperbench: 'https://copperbench.org/',
   // Fang, the hardware kernel behind simulation and verification, on its own
   // site (source: copperheadhq/fang). The About page links it.
   fang: 'https://fang.copperhead.sh/',
@@ -134,17 +157,18 @@ export const quickstart = [
 ];
 
 /**
- * The brief.md the quickstart points at, shown beside it (CtaEnd) and in the
- * Antler write-up. A deliberately ordinary board: a Bluetooth speaker, an ESP32
- * doing A2DP into a class-D amp, on a battery and a standby budget. The budget
- * line is the load-bearing one, since it is what the agent refuses to break.
+ * The brief.md the quickstart points at, shown beside it (RunDemo) and in the
+ * Antler write-up. A board a hardware team would actually ship: a battery
+ * vibration monitor for motors and pumps, an nRF52840 reading a MEMS
+ * accelerometer and reporting over BLE, on a primary cell. The current budget
+ * is the load-bearing line, since it is what the agent refuses to break.
  * One string, so the renderings and their copy buttons cannot drift.
  */
-export const speakerBrief = `# Pocket Bluetooth speaker
+export const exampleBrief = `# Wireless vibration sensor
 
-A palm-size Bluetooth speaker that plays for a day on one charge.
+A battery vibration monitor for motors and pumps that runs five years on one cell.
 
-- ESP32, Bluetooth audio (A2DP sink)
-- 3 W class-D amp into a 4 Ω driver
-- Li-Po cell, USB-C charging
-- Standby current budget: 100 µA`;
+- nRF52840, BLE 5 to a plant gateway
+- 3-axis MEMS accelerometer sampled at 3.2 kHz
+- 3.6 V Li-SOCl2 primary cell, IP67 enclosure
+- Average current budget: 15 µA`;
