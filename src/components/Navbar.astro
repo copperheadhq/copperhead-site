@@ -1286,8 +1286,8 @@ const art = (c?: Card) => (c?.cover ? coverArt(c.cover) : null);
     }
 
     /* protoflow's sheet: every menu a ruled accordion row, the plain links
-       ruled rows between them. 14px of padding on a 21px line box makes a 49px
-       row, past the 44px minimum a thumb needs.
+       ruled rows between them. 12px of padding on a 21px line box makes a 45px
+       row, just past the 44px minimum a thumb needs.
 
        The padding rides on the children rather than on .menu-inner: padding on
        the clipped wrapper counts toward its height, so a closed panel at 0fr
@@ -1309,7 +1309,7 @@ const art = (c?: Card) => (c?.cover ? coverArt(c.cover) : null);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 0;
+      padding: 12px 0;
       line-height: 21px;
       font-family: var(--nav);
       font-size: 1rem;
@@ -1333,24 +1333,30 @@ const art = (c?: Card) => (c?.cover ? coverArt(c.cover) : null);
       transform: rotate(180deg);
     }
 
-    /* Groups are parted by 16px; links inside a group sit on their own 44px
-       rows with no gap, so a list reads as a list rather than a column of
-       separate things. */
+    /* Groups are parted by 12px; links inside a group sit on 32px rows with
+       no gap, so a group reads as one short list. 32px is under the 44px
+       touch guideline, traded for density: the rows are full width, so the
+       target is wide even where it is short. */
     .sheet-body {
       display: grid;
-      gap: 16px;
-      padding: 0 0 18px 12px;
+      gap: 12px;
+      padding: 0 0 14px 12px;
     }
 
+    /* Group titles in the brand copper at the mono face's loaded 700, so each
+       group starts on a clear heading rather than a grey label that reads as
+       one more link. --copper is the value that clears 4.5:1 on the page. */
     .sheet-body .mh {
       margin: 0 0 2px;
+      font-weight: 700;
+      color: var(--copper);
     }
 
     /* Block, so the vertical padding grows the row: inline anchors would keep
        their padding and still sit on a 21px pitch. */
     .sheet-body a {
       display: block;
-      padding: 11px 0 12px;
+      padding: 5px 0 6px;
       line-height: 21px;
       font-family: var(--nav);
       font-size: 0.9375rem; /* 15px */
