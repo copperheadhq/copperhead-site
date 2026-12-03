@@ -22,9 +22,10 @@ export function brandPath(rel: string): string {
 /** Every servable file under branding/, relative to it. */
 export function brandFiles(): string[] {
   return DIRS.flatMap((dir) =>
-    readdirSync(join(root, dir))
-      .filter((f) => !f.startsWith('.'))
-      .map((f) => `${dir}/${f}`),
+    readdirSync(join(root, dir), { withFileTypes: true })
+      // Files only: a subfolder would get a route and fail the build on read.
+      .filter((d) => d.isFile() && !d.name.startsWith('.'))
+      .map((d) => `${dir}/${d.name}`),
   );
 }
 
@@ -77,6 +78,12 @@ export function copyBlocks(): Map<string, CopyBlock> {
       i++;
     }
     if (quoted.some((l) => l.startsWith('#'))) continue;
+
+    // The page prints these as plain text and puts them on a copy button, so
+    // markup would reach readers as literal asterisks. Fail instead.
+    if (quoted.some((l) => /[*`\[_]/.test(l))) {
+      throw new Error(`branding/COPY.md: the "${title}" block has Markdown in its quote; copy blocks must be plain text`);
+    }
 
     const text = quoted
       .join('\n')

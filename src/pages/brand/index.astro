@@ -2,7 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import { links } from "../../config";
+import { links, siteCard } from "../../config";
 import { brandHref, brandSize, copyBlocks } from "../../brand";
 
 // The press kit. Everything on it comes from branding/. Files go through
@@ -21,6 +21,8 @@ interface Asset {
   wide?: boolean;
   /** The preview fills its box edge to edge: a card, not a logo on a ground. */
   bleed?: boolean;
+  /** Width / height of a full-bleed preview, so its box is sized before it loads. */
+  ratio?: string;
 }
 
 const file = (label: string, rel: string) => ({ label, rel, href: brandHref(rel), size: brandSize(rel) });
@@ -123,6 +125,7 @@ const banners: Asset[] = [
     preview: "png/copperhead-linkedin-banner.png",
     files: [{ label: "PNG", rel: "png/copperhead-linkedin-banner.png" }],
     wide: true,
+    ratio: "2256 / 382",
   },
   {
     name: "LinkedIn banner, light",
@@ -131,6 +134,7 @@ const banners: Asset[] = [
     preview: "png/copperhead-linkedin-banner-light.png",
     files: [{ label: "PNG", rel: "png/copperhead-linkedin-banner-light.png" }],
     wide: true,
+    ratio: "2256 / 382",
   },
   // The link previews, from public/ (see brandPath). Both are what a link
   // unfurls with already; offering them here is for people who want the same
@@ -139,9 +143,10 @@ const banners: Asset[] = [
     name: "Share card",
     note: "The preview copperhead.sh shows when a link to it is shared. 1200 x 630.",
     ground: "dark",
-    preview: "/og-image.jpg",
-    files: [{ label: "JPG", rel: "/og-image.jpg" }],
+    preview: siteCard,
+    files: [{ label: "JPG", rel: siteCard }],
     bleed: true,
+    ratio: "1200 / 630",
   },
   {
     name: "Share card, brand",
@@ -150,6 +155,7 @@ const banners: Asset[] = [
     preview: "/brand-og.jpg",
     files: [{ label: "JPG", rel: "/brand-og.jpg" }],
     bleed: true,
+    ratio: "1200 / 630",
   },
 ];
 
@@ -210,16 +216,18 @@ const email = links.contact.replace("mailto:", "");
           <h1>Brand</h1>
           <p class="lede">
             The logo, colours and words to use when you write about Copperhead or
-            put the mark on a board built with it. Every file here is a master
+            put the mark on a board built with it. The logos are the masters
             from the <a href={`${links.repo}/tree/main/branding`}>branding folder</a>, so there is nothing newer to ask for.
           </p>
           <nav class="toc" aria-label="On this page">
             <a href="#lockup">Lockup</a>
             <a href="#mark">Mark</a>
+            <a href="#social">Social</a>
             <a href="#colours">Colours</a>
             <a href="#usage">Usage</a>
             <a href="#board">On a board</a>
             <a href="#copy">Name and copy</a>
+            <a href="#licence">Licence</a>
           </nav>
         </header>
 
@@ -273,8 +281,8 @@ const email = links.contact.replace("mailto:", "");
               <ul class:list={["assets", g.id]}>
                 {g.assets.map((a) => (
                   <li class:list={["asset", { wide: a.wide, bleed: a.bleed }]}>
-                    <div class:list={["preview", a.ground]}>
-                      <img src={a.src} alt={`Copperhead ${a.name.toLowerCase()}`} loading="lazy" />
+                    <div class:list={["preview", a.ground]} style={a.ratio ? `aspect-ratio:${a.ratio}` : undefined}>
+                      <img src={a.src} alt={`Copperhead ${a.name}`} loading="lazy" />
                     </div>
                     <div class="meta">
                       <h3>{a.name}</h3>
