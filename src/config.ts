@@ -84,6 +84,9 @@ export const links = {
   // footer's Company column and in the navbar, where it follows Careers so the
   // two company links sit together.
   about: '/about/',
+  // Logos, colours and copy for press and partners, read from branding/ at
+  // build time (src/brand.ts). In the footer's Company column.
+  brand: '/brand/',
   // The Show HN launch thread, which made the front page.
   hn: 'https://news.ycombinator.com/item?id=49610059',
   // The thread for OpenAI's Navier-Stokes post, which made the same front page

@@ -1,0 +1,1133 @@
+---
+import Base from "../../layouts/Base.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import { links } from "../../config";
+import { brandHref, brandSize, copyBlocks } from "../../brand";
+
+// The press kit. Everything on it comes from branding/. Files go through
+// brandHref, which fails the build if one named here has gone. The copy
+// blocks are parsed out of COPY.md, so changing a sentence there changes it
+// here.
+// The usage rules are restated from branding/README.md; keep the two in step.
+
+type Ground = "dark" | "light";
+interface Asset {
+  name: string;
+  note: string;
+  ground: Ground;
+  preview: string;
+  files: { label: string; rel: string }[];
+  wide?: boolean;
+  /** The preview fills its box edge to edge: a card, not a logo on a ground. */
+  bleed?: boolean;
+}
+
+const file = (label: string, rel: string) => ({ label, rel, href: brandHref(rel), size: brandSize(rel) });
+
+const lockups: Asset[] = [
+  {
+    name: "Lockup",
+    note: "For dark backgrounds. The default wherever there is room.",
+    ground: "dark",
+    preview: "svg/copperhead-lockup.svg",
+    files: [
+      { label: "SVG", rel: "svg/copperhead-lockup.svg" },
+      { label: "PNG 128", rel: "png/copperhead-lockup-h128.png" },
+      { label: "PNG 512", rel: "png/copperhead-lockup-h512.png" },
+    ],
+  },
+  {
+    name: "Lockup, light",
+    note: "For light backgrounds. The copper is darkened to keep its contrast.",
+    ground: "light",
+    preview: "svg/copperhead-lockup-light.svg",
+    files: [
+      { label: "SVG", rel: "svg/copperhead-lockup-light.svg" },
+      { label: "PNG 128", rel: "png/copperhead-lockup-light-h128.png" },
+      { label: "PNG 512", rel: "png/copperhead-lockup-light-h512.png" },
+    ],
+  },
+  {
+    name: "Lockup, black",
+    note: "One ink, for print and single-colour work.",
+    ground: "light",
+    preview: "svg/copperhead-lockup-black.svg",
+    files: [{ label: "SVG", rel: "svg/copperhead-lockup-black.svg" }],
+  },
+  {
+    name: "Lockup, white",
+    note: "One ink, for photographs and busy backgrounds.",
+    ground: "dark",
+    preview: "svg/copperhead-lockup-white.svg",
+    files: [{ label: "SVG", rel: "svg/copperhead-lockup-white.svg" }],
+  },
+];
+
+const marks: Asset[] = [
+  {
+    name: "Mark",
+    note: "For dark backgrounds. Use it alone at small sizes or where the name is already in the text.",
+    ground: "dark",
+    preview: "svg/copperhead-mark.svg",
+    files: [
+      { label: "SVG", rel: "svg/copperhead-mark.svg" },
+      { label: "PNG 64", rel: "png/copperhead-mark-64.png" },
+      { label: "PNG 256", rel: "png/copperhead-mark-256.png" },
+      { label: "PNG 1024", rel: "png/copperhead-mark-1024.png" },
+    ],
+  },
+  {
+    name: "Mark, light",
+    note: "For light backgrounds.",
+    ground: "light",
+    preview: "svg/copperhead-mark-light.svg",
+    files: [
+      { label: "SVG", rel: "svg/copperhead-mark-light.svg" },
+      { label: "PNG 64", rel: "png/copperhead-mark-light-64.png" },
+      { label: "PNG 256", rel: "png/copperhead-mark-light-256.png" },
+      { label: "PNG 1024", rel: "png/copperhead-mark-light-1024.png" },
+    ],
+  },
+  {
+    name: "Tile",
+    note: "The mark on a rounded near-black tile, for avatars and app icons.",
+    ground: "light",
+    preview: "svg/copperhead-mark-tile.svg",
+    files: [
+      { label: "SVG", rel: "svg/copperhead-mark-tile.svg" },
+      { label: "PNG 512", rel: "png/copperhead-mark-tile-512.png" },
+    ],
+  },
+  {
+    name: "Mark, black",
+    note: "One ink.",
+    ground: "light",
+    preview: "svg/copperhead-mark-black.svg",
+    files: [{ label: "SVG", rel: "svg/copperhead-mark-black.svg" }],
+  },
+  {
+    name: "Mark, white",
+    note: "One ink.",
+    ground: "dark",
+    preview: "svg/copperhead-mark-white.svg",
+    files: [{ label: "SVG", rel: "svg/copperhead-mark-white.svg" }],
+  },
+];
+
+const banners: Asset[] = [
+  {
+    name: "LinkedIn banner",
+    note: "2256 x 382, twice the size LinkedIn asks for.",
+    ground: "dark",
+    preview: "png/copperhead-linkedin-banner.png",
+    files: [{ label: "PNG", rel: "png/copperhead-linkedin-banner.png" }],
+    wide: true,
+  },
+  {
+    name: "LinkedIn banner, light",
+    note: "The same cover on a light ground.",
+    ground: "light",
+    preview: "png/copperhead-linkedin-banner-light.png",
+    files: [{ label: "PNG", rel: "png/copperhead-linkedin-banner-light.png" }],
+    wide: true,
+  },
+  // The link previews, from public/ (see brandPath). Both are what a link
+  // unfurls with already; offering them here is for people who want the same
+  // picture in a post or a write-up of their own.
+  {
+    name: "Share card",
+    note: "The preview copperhead.sh shows when a link to it is shared. 1200 x 630.",
+    ground: "dark",
+    preview: "/og-image.jpg",
+    files: [{ label: "JPG", rel: "/og-image.jpg" }],
+    bleed: true,
+  },
+  {
+    name: "Share card, brand",
+    note: "This page's own preview. 1200 x 630.",
+    ground: "dark",
+    preview: "/brand-og.jpg",
+    files: [{ label: "JPG", rel: "/brand-og.jpg" }],
+    bleed: true,
+  },
+];
+
+const groups = [
+  { id: "lockup", title: "Lockup", lede: "The mark with the wordmark beside it.", assets: lockups },
+  { id: "mark", title: "Mark", lede: "The fiducial on its own.", assets: marks },
+  { id: "social", title: "Social", lede: "Profile covers and the cards a shared link unfurls with.", assets: banners },
+].map((g) => ({
+  ...g,
+  assets: g.assets.map((a) => ({
+    ...a,
+    src: brandHref(a.preview),
+    files: a.files.map((f) => file(f.label, f.rel)),
+  })),
+}));
+
+const footprint = file("KiCad footprint", "kicad/copperhead-mark-5mm.kicad_mod");
+
+const colours = [
+  { name: "Copper", use: "The mark", dark: "#D08F39", light: "#A75F14" },
+  { name: "Ink", use: "The wordmark", dark: "#EDEDEF", light: "#0A0A0A" },
+  { name: "Tile", use: "Behind the mark on the tile", dark: "#15181C", light: "#15181C" },
+];
+
+// The blocks a press kit is asked for, in COPY.md's own order. The rest of
+// that file (the hero, the pitch, the positioning statement) is for our own
+// surfaces, not for other people to quote. The copy itself comes from
+// COPY.md; the notes under it do not, because COPY.md's notes are written to
+// the team and this page is read by people outside it.
+const blocks = copyBlocks();
+const wanted: [string, string][] = [
+  ["Tagline", "One line under the logo, on a badge or a slide footer. It assumes the reader knows Cursor; where they might not, use the one-liner."],
+  ["One-liner", "The default. A directory entry, a listing or the first line of an introduction."],
+  ["Short description", "An about section or the top of an article where there is room for two sentences."],
+  ["Social bio", "Sized for profile bio fields. Pair it with the tile as the avatar."],
+];
+const copy = wanted.map(([t, note]) => {
+  const b = blocks.get(t);
+  if (!b) throw new Error(`branding/COPY.md has no "${t}" block for the brand page`);
+  return { ...b, note };
+});
+
+const email = links.contact.replace("mailto:", "");
+---
+
+<Base
+  title="Brand · Copperhead"
+  description="The Copperhead logo, colours and copy: downloadable SVG and PNG masters, a KiCad silkscreen footprint and the rules for using them."
+  path="/brand/"
+  ogImage="/brand-og.jpg"
+  ogImageAlt="The Copperhead mark inside its clear space, beside the brand colours"
+>
+  <Navbar home={false} />
+  <main id="top">
+    <article>
+      <div class="wrap">
+        <header class="head">
+          <h1>Brand</h1>
+          <p class="lede">
+            The logo, colours and words to use when you write about Copperhead or
+            put the mark on a board built with it. Every file here is a master
+            from the <a href={`${links.repo}/tree/main/branding`}>branding folder</a>, so there is nothing newer to ask for.
+          </p>
+          <nav class="toc" aria-label="On this page">
+            <a href="#lockup">Lockup</a>
+            <a href="#mark">Mark</a>
+            <a href="#colours">Colours</a>
+            <a href="#usage">Usage</a>
+            <a href="#board">On a board</a>
+            <a href="#copy">Name and copy</a>
+          </nav>
+        </header>
+
+        <section class="block intro" aria-labelledby="the-mark">
+          <div class="intro-text">
+            <h2 id="the-mark">The mark</h2>
+            <p>
+              The mark is a fiducial: the ringed crosshair printed on a circuit
+              board so a pick-and-place camera can find its bearings. It is the
+              same geometry as the favicon and the mark in this site's nav.
+            </p>
+            <p>
+              Keep clear space around it equal to one crosshair tick, about a
+              quarter of the mark's height. Below 16 px the ring closes up, so
+              that is the smallest it goes. The lockup stops at 90 px wide.
+            </p>
+          </div>
+          <figure class="clear">
+            <svg viewBox="-6 -6 34.75 34.75" role="img" aria-label="The mark inside its clear space, which is one crosshair tick on every side">
+              <rect class="zone" x="-5" y="-5" width="32.75" height="32.75"></rect>
+              <rect class="bounds" x="0" y="0" width="22.75" height="22.75"></rect>
+              <g class="fid">
+                <circle cx="11.375" cy="11.375" r="5.25"></circle>
+                <path d="M11.375 1.125v5M11.375 16.625v5M1.125 11.375h5M16.625 11.375h5"></path>
+              </g>
+              <path class="dim" d="M-5 11.375h5M-5 10.4v1.95M0 10.4v1.95"></path>
+              <text class="dim-label" x="-2.5" y="9.2">x</text>
+              <path class="dim" d="M11.375 -5v5M10.4 -5h1.95M10.4 0h1.95"></path>
+              <text class="dim-label" x="13" y="-1.6">x</text>
+            </svg>
+            <figcaption>
+              <span><i class="key zone-key"></i>clear space, x on each side</span>
+              <span class="min">
+                <svg class="tiny" viewBox="0 0 22.75 22.75" width="16" height="16" aria-hidden="true" focusable="false">
+                  <g fill="none" stroke="var(--copper)" stroke-width="2.25">
+                    <circle cx="11.375" cy="11.375" r="5.25"></circle>
+                    <path d="M11.375 1.125v5M11.375 16.625v5M1.125 11.375h5M16.625 11.375h5"></path>
+                  </g>
+                </svg>
+                16 px minimum
+              </span>
+            </figcaption>
+          </figure>
+        </section>
+
+        {
+          groups.map((g) => (
+            <section class="block" aria-labelledby={g.id}>
+              <h2 id={g.id}>{g.title}</h2>
+              <p class="sub">{g.lede}</p>
+              <ul class:list={["assets", g.id]}>
+                {g.assets.map((a) => (
+                  <li class:list={["asset", { wide: a.wide, bleed: a.bleed }]}>
+                    <div class:list={["preview", a.ground]}>
+                      <img src={a.src} alt={`Copperhead ${a.name.toLowerCase()}`} loading="lazy" />
+                    </div>
+                    <div class="meta">
+                      <h3>{a.name}</h3>
+                      <p>{a.note}</p>
+                      <ul class="files">
+                        {a.files.map((f) => (
+                          <li>
+                            <a href={f.href} download>
+                              {f.label}
+                              <span class="size">{f.size}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+
+        <p class="aside">
+          The SVGs are the masters and the wordmark in them is outlined, so they
+          render the same with or without the font. If you need a size or format
+          that is missing, export it from the SVG rather than scaling a PNG.
+        </p>
+
+        <section class="block" aria-labelledby="colours">
+          <h2 id="colours">Colours</h2>
+          <p class="sub">
+            The copper changes with the background so it keeps its contrast on
+            both. Recolouring the mark outside these is the one thing to avoid.
+          </p>
+          <ul class="swatches">
+            {
+              colours.map((c) => (
+                <li class="swatch">
+                  <div class="chips">
+                    {(c.dark === c.light ? [["Any ground", c.dark]] : [["On dark", c.dark], ["On light", c.light]]).map(
+                      ([label, hex]) => (
+                        <div class="chip" style={`--chip:${hex}`}>
+                          <span class="chip-label">{label}</span>
+                          <span class="hex">
+                            {hex}
+                            <button class="copy" type="button" data-clip={hex} aria-label={`Copy ${hex}`} hidden>
+                              <svg class="i-copy" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">
+                                <rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+                                <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" fill="none" stroke="currentColor" stroke-width="1.4" />
+                              </svg>
+                              <svg class="i-done" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">
+                                <path fill="none" stroke="currentColor" stroke-width="1.7" d="m2.5 8.5 3.5 3.5 7.5-8" />
+                              </svg>
+                            </button>
+                          </span>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                  <div class="swatch-meta">
+                    <h3>{c.name}</h3>
+                    <p>{c.use}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="type">
+            <p class="type-sample" aria-hidden="true">copperhead</p>
+            <dl class="type-spec">
+              <div><dt>Wordmark</dt><dd>JetBrains Mono Bold</dd></div>
+              <div><dt>Tracking</dt><dd>-0.02em</dd></div>
+              <div><dt>Case</dt><dd>Always lowercase</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="usage">
+          <h2 id="usage">Usage</h2>
+          <div class="rules">
+            <div class="rule do">
+              <h3>Do</h3>
+              <ul>
+                <li>Use the lockup where there is room and the mark where there is not.</li>
+                <li>Pick the version made for the background: dark, light or one ink.</li>
+                <li>Use the tile or a single-colour version on photographs.</li>
+                <li>Keep one tick of clear space on every side.</li>
+              </ul>
+            </div>
+            <div class="rule dont">
+              <h3>Don't</h3>
+              <ul>
+                <li>Set the wordmark in another font or with a capital C.</li>
+                <li>Recolour, rotate or stretch the mark.</li>
+                <li>Add shadows, outlines or other effects.</li>
+                <li>Scale a PNG up when the SVG is right there.</li>
+                <li>Use the mark to suggest Copperhead endorses your product.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="block board" aria-labelledby="board">
+          <div>
+            <h2 id="board">On a board</h2>
+            <p>
+              Built a board with Copperhead? The mark comes as a KiCad footprint
+              for the front silkscreen, 5 mm square. It has no pads and is left
+              out of the BOM and the position files. Keep it clear of your real
+              fiducials so the pick-and-place camera does not mistake it for one.
+            </p>
+            <a class="button" href={footprint.href} download>
+              Download footprint
+              <span class="size">{footprint.size}</span>
+            </a>
+          </div>
+          <div class="silk" aria-hidden="true">
+            <svg viewBox="0 0 22.75 22.75">
+              <g fill="none" stroke="currentColor" stroke-width="2.25">
+                <circle cx="11.375" cy="11.375" r="5.25"></circle>
+                <path d="M11.375 1.125v5M11.375 16.625v5M1.125 11.375h5M16.625 11.375h5"></path>
+              </g>
+            </svg>
+            <span>F.SilkS · 5 x 5 mm</span>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="copy">
+          <h2 id="copy">Name and copy</h2>
+          <p class="sub">
+            The name is Copperhead, with a capital C, in running text, headlines
+            and alt text. The wordmark is the exception and stays lowercase. So
+            does anything a reader types, like the <code>copperhead</code> command.
+          </p>
+          <p class="sub">
+            When you need a line about us, take one of these as it stands rather
+            than trimming a longer one.
+          </p>
+          <ul class="copyblocks">
+            {
+              copy.map((b) => (
+                <li class="copyblock">
+                  <div class="copyhead">
+                    <h3>{b.title}</h3>
+                    <button class="copy" type="button" data-clip={b.text.join("\n\n")} aria-label={`Copy the ${b.title.toLowerCase()}`} hidden>
+                      <svg class="i-copy" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                        <rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+                        <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" fill="none" stroke="currentColor" stroke-width="1.4" />
+                      </svg>
+                      <svg class="i-done" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                        <path fill="none" stroke="currentColor" stroke-width="1.7" d="m2.5 8.5 3.5 3.5 7.5-8" />
+                      </svg>
+                    </button>
+                  </div>
+                  <blockquote>
+                    {b.text.map((p) => <p>{p}</p>)}
+                  </blockquote>
+                  <p class="when">{b.note}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="block licence" aria-labelledby="licence">
+          <h2 id="licence">Licence</h2>
+          <p>
+            The wordmark is outlined from JetBrains Mono, which is under the SIL
+            Open Font License 1.1. The rest of the artwork is original to
+            Copperhead. Use these files to refer to Copperhead and to the projects
+            built with it, but not to imply that we endorse or are affiliated
+            with yours. For anything else, write to <a href={links.contact}>{email}</a>.
+          </p>
+        </section>
+      </div>
+    </article>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  // Same binder as InstallBlock and FileBlock: whichever runs first claims the
+  // buttons, so none ends up with two listeners if this page ever gains one.
+  document.querySelectorAll<HTMLButtonElement>("button.copy:not([data-bound])").forEach((btn) => {
+    btn.dataset.bound = "";
+    btn.hidden = false;
+    const label = btn.getAttribute("aria-label") ?? "Copy";
+    btn.addEventListener("click", async () => {
+      const text = btn.dataset.clip ?? "";
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      btn.classList.add("done");
+      btn.setAttribute("aria-label", "Copied");
+      setTimeout(() => {
+        btn.classList.remove("done");
+        btn.setAttribute("aria-label", label);
+      }, 2000);
+    });
+  });
+</script>
+
+<style>
+  article {
+    padding-block: 130px 96px;
+  }
+
+  /* Wider than About's reading column: the asset grid wants the room, and
+     the prose inside it is capped separately below. */
+  .wrap {
+    max-width: 1080px;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    letter-spacing: -0.045em;
+  }
+
+  .lede {
+    margin-top: 1.25rem;
+    max-width: 62ch;
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+  }
+
+  .block {
+    padding-block: 0;
+    margin-top: 4.5rem;
+  }
+
+  h2 {
+    font-size: 1.625rem;
+    scroll-margin-top: 90px;
+  }
+
+  .sub,
+  .block > p,
+  .intro-text p,
+  .board p {
+    max-width: 62ch;
+    color: var(--text-dim);
+    line-height: 1.65;
+  }
+
+  .sub {
+    margin: 0.75rem 0 0;
+  }
+
+  .sub + .sub {
+    margin-top: 0.75rem;
+  }
+
+  h2 + p,
+  h2 + .rules {
+    margin-top: 0.75rem;
+  }
+
+  code {
+    font-size: 0.85em;
+    padding: 0.05em 0.3em;
+    background: var(--surface);
+    border-radius: 3px;
+  }
+
+  /* The mark and its clear space. */
+  .intro {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .intro-text p {
+    margin: 0.75rem 0 0;
+  }
+
+  .clear {
+    margin: 0;
+    padding: 28px;
+    border: 2px solid var(--line);
+    background: var(--panel);
+    box-shadow: var(--lift);
+  }
+
+  .clear svg {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .clear .zone {
+    fill: color-mix(in srgb, var(--copper) 8%, transparent);
+    stroke: var(--copper);
+    stroke-width: 0.25;
+    stroke-dasharray: 0.8 0.6;
+  }
+
+  .clear .bounds {
+    fill: none;
+    stroke: var(--line-hi);
+    stroke-width: 0.15;
+  }
+
+  .clear .fid {
+    fill: none;
+    stroke: var(--copper);
+    stroke-width: 2.25;
+  }
+
+  .clear .dim {
+    fill: none;
+    stroke: var(--text-dim);
+    stroke-width: 0.2;
+  }
+
+  .clear .dim-label {
+    font-family: var(--mono);
+    font-size: 2.2px;
+    fill: var(--text-dim);
+    text-anchor: middle;
+  }
+
+  .clear figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 20px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  .clear figcaption span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .key {
+    width: 12px;
+    height: 12px;
+    border: 1px dashed var(--copper);
+    background: color-mix(in srgb, var(--copper) 8%, transparent);
+  }
+
+  /* Drawn in --copper rather than loaded from a master, so the 16px sample
+     is always the version that belongs on the page's current ground. */
+  .clear svg.tiny {
+    width: 16px;
+    max-width: none;
+    margin: 0;
+  }
+
+  /* Asset cards. */
+  .assets {
+    list-style: none;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .asset {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid var(--line);
+    background: var(--panel);
+    box-shadow: var(--lift);
+  }
+
+  /* Four lockups read as a pair of pairs, dark against light, rather than
+     three and an orphan. The two share cards under the banners pair the
+     same way. */
+  .assets.lockup,
+  .assets.social {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .asset.wide {
+    grid-column: 1 / -1;
+  }
+
+  /* Each preview sits on the ground it was made for, whatever the page's own
+     theme is: the light lockup on a dark page would otherwise show nothing
+     useful about it. The grounds are the site's own two page colours. */
+  .preview {
+    display: grid;
+    place-items: center;
+    height: 180px;
+    padding: 32px;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .preview.dark {
+    background: #09090b;
+  }
+
+  .preview.light {
+    background: #fdfcfc;
+  }
+
+  .preview img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+  }
+
+  /* The lockup is 7:1, so it is sized by width; the mark is square and sized
+     by height. */
+  .preview img[src*="lockup"] {
+    width: 78%;
+  }
+
+  .preview img[src*="mark"] {
+    height: 72px;
+  }
+
+  .wide .preview,
+  .bleed .preview {
+    height: auto;
+    padding: 0;
+  }
+
+  .wide .preview img,
+  .bleed .preview img {
+    width: 100%;
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 16px 18px 18px;
+  }
+
+  .meta h3 {
+    font-size: 1.0625rem;
+  }
+
+  .meta p {
+    margin: 0.35rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--text-dim);
+  }
+
+  .files {
+    list-style: none;
+    margin: auto 0 0;
+    padding: 14px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .files a,
+  .button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--line-hi);
+    background: var(--bg);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  .files a:hover,
+  .button:hover {
+    border-color: var(--copper);
+    color: var(--copper);
+  }
+
+  .size {
+    color: var(--text-dim);
+  }
+
+  .aside {
+    margin: 2rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  /* Colours. */
+  .swatches {
+    list-style: none;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .swatch {
+    border: 2px solid var(--line);
+    background: var(--panel);
+    box-shadow: var(--lift);
+  }
+
+  .chips {
+    display: flex;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .chip {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 120px;
+    padding: 12px;
+    background: var(--chip);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+
+  /* Labels on a chip take whichever ink reads on it. Copper, the ink and the
+     tile are all either clearly light or clearly dark, so a luminance test
+     per chip is not needed: the light chips are the two light hexes. */
+  .chip {
+    color: #fdfcfc;
+  }
+
+  .chip[style*="#D08F39"],
+  .chip[style*="#EDEDEF"] {
+    color: #0a0a0a;
+  }
+
+  .chip-label {
+    opacity: 0.75;
+  }
+
+  .hex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.875rem;
+  }
+
+  .swatch-meta {
+    padding: 14px 16px 16px;
+  }
+
+  .swatch-meta h3 {
+    font-size: 1.0625rem;
+  }
+
+  .swatch-meta p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--text-dim);
+  }
+
+  button.copy {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.8;
+  }
+
+  button.copy[hidden] {
+    display: none;
+  }
+
+  button.copy:hover {
+    opacity: 1;
+  }
+
+  button.copy .i-done,
+  button.copy.done .i-copy {
+    display: none;
+  }
+
+  button.copy.done .i-done {
+    display: block;
+  }
+
+  .type {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 48px;
+    margin-top: 16px;
+    padding: 28px 32px;
+    border: 2px solid var(--line);
+    background: var(--panel);
+    box-shadow: var(--lift);
+  }
+
+  .type-sample {
+    margin: 0;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .type-spec {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .type-spec div {
+    display: flex;
+    gap: 16px;
+  }
+
+  .type-spec dt {
+    width: 6.5rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding-top: 0.15em;
+  }
+
+  .type-spec dd {
+    margin: 0;
+  }
+
+  /* Usage. */
+  .rules {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 1.5rem;
+  }
+
+  .rule {
+    padding: 20px 22px 8px;
+    border: 2px solid var(--line);
+    background: var(--panel);
+    box-shadow: var(--lift);
+    border-top: 3px solid var(--green);
+  }
+
+  .rule.dont {
+    border-top-color: var(--copper);
+  }
+
+  .rule h3 {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .rule ul {
+    margin: 0.75rem 0 0;
+    padding-left: 1.1rem;
+  }
+
+  .rule li {
+    margin-bottom: 0.65rem;
+    line-height: 1.55;
+  }
+
+  /* On a board. */
+  .board {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .board p {
+    margin: 0.75rem 0 1.5rem;
+  }
+
+  .button {
+    padding: 10px 14px;
+    font-size: 0.8125rem;
+  }
+
+  /* The mark as it prints: off-white silkscreen on green soldermask. The
+     mask is the one colour on the page that is not a token, because it is
+     a picture of a board rather than part of the site. */
+  .silk {
+    display: grid;
+    place-items: center;
+    gap: 16px;
+    padding: 36px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(235, 235, 230, 0.08) 1px, transparent 0) 0 0 / 18px 18px,
+      #123d2a;
+    color: #ebebe6;
+    border: 2px solid var(--line);
+  }
+
+  .silk svg {
+    width: 88px;
+    height: 88px;
+  }
+
+  .silk span {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+  }
+
+  /* Copy blocks. */
+  .copyblocks {
+    list-style: none;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .copyblock {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 20px;
+    border: 2px solid var(--line);
+    background: var(--panel);
+    box-shadow: var(--lift);
+  }
+
+  .copyhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .copyhead h3 {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .copyhead button.copy {
+    color: var(--text-dim);
+  }
+
+  .copyhead button.copy:hover {
+    color: var(--copper);
+  }
+
+  blockquote {
+    margin: 0.75rem 0 0;
+    padding-left: 14px;
+    border-left: 2px solid var(--copper);
+  }
+
+  blockquote p {
+    margin: 0 0 0.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  .when {
+    margin: auto 0 0;
+    padding-top: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--text-dim);
+  }
+
+  .licence p {
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 900px) {
+    .intro,
+    .board {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .swatches {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 720px) {
+    article {
+      padding-block: 100px 64px;
+    }
+
+    .block {
+      margin-top: 3.5rem;
+    }
+
+    h2 {
+      font-size: 1.375rem;
+    }
+
+    .rules,
+    .copyblocks {
+      grid-template-columns: 1fr;
+    }
+
+    .assets,
+    .assets.lockup,
+    .assets.social {
+      grid-template-columns: 1fr;
+    }
+
+    .preview {
+      height: 150px;
+    }
+
+    .type {
+      padding: 22px;
+    }
+  }
+</style>

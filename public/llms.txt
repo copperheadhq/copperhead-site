@@ -51,4 +51,5 @@ Key facts:
 - [Status](https://copperhead.sh/status/): current status and ninety-day uptime of Copperhead's hosted services
 - [About](https://copperhead.sh/about/): who builds Copperhead, where it came from and how to reach the team
 - [Careers](https://copperhead.sh/careers/): open roles at Copperhead and how the team works
+- [Brand](https://copperhead.sh/brand/): the Copperhead logo, colours and approved copy, with downloadable SVG and PNG masters
 - [KiCad](https://www.kicad.org/): the open source ECAD tool Copperhead works on

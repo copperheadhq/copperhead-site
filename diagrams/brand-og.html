@@ -1,0 +1,190 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>copperhead.sh/brand share card</title>
+  <style>
+    /* The /brand/ page's link preview, rendered at 1200x630 into
+       public/brand-og.jpg by
+
+         node scripts/render-site-og.mjs diagrams/brand-og.html public/brand-og.jpg
+
+       Same ground, faces and via field as the site card (site-og.html), so
+       the two read as one family in a feed. Where that card shows a board,
+       this one shows the page's subject: the mark at full size inside its
+       clear space, drawn as the page's own clear-space figure draws it, and
+       the three colours under the text. Dark only, for the same reason. */
+    @font-face {
+      font-family: 'Space Grotesk';
+      src: url('../public/fonts/space-grotesk-var.woff2') format('woff2-variations');
+      font-weight: 300 700;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('../public/fonts/jetbrains-mono-400.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'JBM Word';
+      src: url('../public/fonts/jetbrains-mono-700.woff2') format('woff2');
+      font-weight: 700;
+    }
+    :root {
+      --bg: #09090B;
+      --panel: #111114;
+      --line: #26262C;
+      --copper: #D08F39;
+      --text: #EDEDEF;
+      --text-dim: #9B9BA5;
+      --sans: 'Space Grotesk', -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); }
+    #card {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow: hidden;
+    }
+
+    .vias {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(208, 143, 57, 0.22) 1.6px, transparent 2px);
+      background-size: 28px 28px;
+      background-position: 14px 14px;
+      -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 75%);
+      mask-image: linear-gradient(90deg, transparent 35%, #000 75%);
+    }
+    .glow {
+      position: absolute;
+      left: 620px; top: -40px;
+      width: 640px; height: 720px;
+      background: radial-gradient(closest-side, rgba(208, 143, 57, 0.22), transparent);
+    }
+
+    .brand {
+      position: absolute;
+      left: 64px; top: 52px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .brand svg { display: block; }
+    .word {
+      font-family: 'JBM Word', var(--mono);
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: -0.02em;
+    }
+
+    .title {
+      position: absolute;
+      left: 64px; top: 168px;
+      font-size: 104px;
+      font-weight: 600;
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+    }
+    .title em { font-style: normal; color: var(--copper); }
+
+    .sub {
+      position: absolute;
+      left: 64px; top: 300px;
+      width: 560px;
+      font-size: 28px;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      color: var(--text-dim);
+    }
+
+    /* The palette, as the page's swatches show it: each colour with its hex
+       under it in mono. */
+    .swatches {
+      position: absolute;
+      left: 64px; top: 432px;
+      display: flex; gap: 12px;
+    }
+    .swatch {
+      width: 150px; height: 104px;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      border: 1.5px solid var(--line);
+      font-family: var(--mono);
+      font-size: 17px;
+    }
+
+    .url {
+      position: absolute;
+      right: 64px; bottom: 44px;
+      font-family: var(--mono);
+      font-size: 20px;
+      color: var(--text-dim);
+      letter-spacing: 0.02em;
+    }
+
+    .mark {
+      position: absolute;
+      left: 700px; top: 70px;
+      width: 440px; height: 440px;
+    }
+    .mark .zone {
+      fill: rgba(208, 143, 57, 0.06);
+      stroke: var(--copper);
+      stroke-width: 0.18;
+      stroke-dasharray: 0.7 0.5;
+    }
+    .mark .bounds { fill: none; stroke: #3A3A43; stroke-width: 0.12; }
+    .mark .fid { fill: none; stroke: var(--copper); stroke-width: 2.25; }
+    .mark .dim { fill: none; stroke: var(--text-dim); stroke-width: 0.15; }
+    .mark text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.7px;
+      fill: var(--text-dim);
+      text-anchor: middle;
+    }
+  </style>
+</head>
+<body>
+  <div id="card">
+    <div class="vias"></div>
+    <div class="glow"></div>
+
+    <div class="brand">
+      <svg viewBox="0 0 22.75 22.75" width="34" height="34">
+        <g fill="none" stroke="#D08F39" stroke-width="2.25">
+          <circle cx="11.375" cy="11.375" r="5.25"/>
+          <path d="M11.375 1.125v5M11.375 16.625v5M1.125 11.375h5M16.625 11.375h5"/>
+        </g>
+      </svg>
+      <span class="word">copperhead</span>
+    </div>
+
+    <h1 class="title">Brand<em>.</em></h1>
+    <p class="sub">The logo, colours and copy. SVG and PNG masters and a KiCad footprint.</p>
+
+    <div class="swatches">
+      <div class="swatch" style="background:#D08F39;color:#0A0A0A">#D08F39</div>
+      <div class="swatch" style="background:#EDEDEF;color:#0A0A0A">#EDEDEF</div>
+      <div class="swatch" style="background:#15181C;color:#EDEDEF">#15181C</div>
+    </div>
+
+    <svg class="mark" viewBox="-6 -6 34.75 34.75">
+      <rect class="zone" x="-5" y="-5" width="32.75" height="32.75"/>
+      <rect class="bounds" x="0" y="0" width="22.75" height="22.75"/>
+      <g class="fid">
+        <circle cx="11.375" cy="11.375" r="5.25"/>
+        <path d="M11.375 1.125v5M11.375 16.625v5M1.125 11.375h5M16.625 11.375h5"/>
+      </g>
+      <path class="dim" d="M-5 11.375h5M-5 10.6v1.55M0 10.6v1.55"/>
+      <text x="-2.5" y="9.6">x</text>
+      <path class="dim" d="M11.375 -5v5M10.6 -5h1.55M10.6 0h1.55"/>
+      <text x="13.2" y="-1.8">x</text>
+    </svg>
+
+    <div class="url">copperhead.sh/brand</div>
+  </div>
+</body>
+</html>
