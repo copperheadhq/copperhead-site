@@ -157,6 +157,23 @@ const ext = 'M4.5 2.5h5v5M9.5 2.5 3 9';
              measurements or only describes how they will be taken. */
           article.data.status && <p class="status">{article.data.status}</p>
         }
+
+        {
+          /* The work's own live site, as a button rather than a rail link: a
+             reader who came for the results should not have to find them in
+             the margin. */
+          article.data.website && (
+            <aside class="site-callout" aria-label={article.data.website.label}>
+              <p>{article.data.website.text}</p>
+              <a class="btn btn-primary" href={article.data.website.href}>
+                Visit {new URL(article.data.website.href).host}
+                <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false">
+                  <path d={ext} fill="none" stroke="currentColor" stroke-width="1.4" />
+                </svg>
+              </a>
+            </aside>
+          )
+        }
       </header>
 
       {/* Facts rail · content · contents, the blog post's frame (see
@@ -244,6 +261,7 @@ const ext = 'M4.5 2.5h5v5M9.5 2.5 3 9';
 
           <footer class="end">
             <a href="/research/">All research</a>
+            {article.data.website && <a href={article.data.website.href}>{article.data.website.label}</a>}
             <a href={article.data.code ?? links.researchRepo}>View on GitHub</a>
           </footer>
         </div>
@@ -428,6 +446,33 @@ const ext = 'M4.5 2.5h5v5M9.5 2.5 3 9';
     letter-spacing: 0.02em;
     color: var(--text-dim);
     max-width: 58ch;
+  }
+
+  .site-callout {
+    margin: 1.25rem 0 0;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--copper);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+    max-width: 72ch;
+  }
+
+  .site-callout p {
+    margin: 0;
+    flex: 1 1 28ch;
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .site-callout .btn {
+    gap: 0.45rem;
+    flex: none;
   }
 
   /* ---- Three-column body ---- */

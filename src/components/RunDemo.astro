@@ -2,7 +2,7 @@
 import TerminalDemo from "./TerminalDemo.astro";
 import FileBlock from "./FileBlock.astro";
 import InstallBlock from "./InstallBlock.astro";
-import { links, pkg, speakerBrief, quickstart } from "../config";
+import { links, pkg, exampleBrief, quickstart } from "../config";
 import { stats, compact } from "../stats";
 
 // The quickstart beside the agent run, one section under the fold. The
@@ -14,7 +14,7 @@ import { stats, compact } from "../stats";
 // now gone), moved up here beside the transcript. It is still the page's
 // #quickstart target, which the footer's "Quickstart" and the CLI tier's "Get
 // started" both land on. W-3 lives on this block: it is the exact quickstart
-// from config.ts, and the brief under it is the shared speakerBrief from the
+// from config.ts, and the brief under it is the shared exampleBrief from the
 // same file.
 //
 // `fitViewport` is off on the terminal: that step shrinks the window to race
@@ -24,7 +24,7 @@ const showStats = stats.stars !== null || stats.downloads !== null;
 
 <section id="quickstart" class="run">
   <div class="wrap">
-    <div class="head">
+    <div class="sx-head">
       <h2 class="section-title">Open source. Free to use.</h2>
 
       <p class="section-intro">
@@ -41,7 +41,7 @@ const showStats = stats.stars !== null || stats.downloads !== null;
              FileBlock.astro and the content in config.ts, both shared with
              the blog. -->
         <div class="brief">
-          <FileBlock name="brief.md" code={speakerBrief} lang="md" />
+          <FileBlock name="brief.md" code={exampleBrief} lang="md" />
         </div>
       </div>
 
@@ -105,10 +105,6 @@ const showStats = stats.stars !== null || stats.downloads !== null;
      `minmax(0, …)` on both tracks: a grid track's default minimum is auto, and
      the terminal's longest tool line would otherwise hold the right track open
      at its own min-content width and push the page sideways. */
-  .head {
-    margin-bottom: 2.25rem;
-  }
-
   .section-title {
     max-width: none;
   }

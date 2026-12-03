@@ -4,7 +4,7 @@ import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import { getImage } from 'astro:assets';
 import { site, links } from '../../config';
-import { groups, stripTags } from '../../faq';
+import { groups, faqPage } from '../../faq';
 import { coverArt, faqCover } from '../../blog';
 
 // Questions and answers come from src/faq.ts, which the homepage's short FAQ
@@ -18,24 +18,15 @@ const ogImage = (
   await getImage({ src: art.light, width: 1200, height: 630, format: 'png' })
 ).src;
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  url: new URL('/blog/faq/', site).href,
-  image: new URL(ogImage, site).href,
-  mainEntity: groups.flatMap((g) =>
-    g.items.map((i) => ({
-      '@type': 'Question',
-      name: i.q,
-      acceptedAnswer: { '@type': 'Answer', text: stripTags(i.a) },
-    })),
-  ),
-};
+const jsonLd = faqPage(
+  groups.flatMap((g) => g.items),
+  { url: new URL('/blog/faq/', site).href, image: new URL(ogImage, site).href },
+);
 ---
 
 <Base
-  title="Copperhead: FAQ"
-  description="What Copperhead costs, what it refuses to do, whether it replaces an engineer and what happens to your design files."
+  title="Copperhead FAQ: AI PCB Design Agent for KiCad"
+  description="Can AI design a PCB? Answers on Copperhead, the open source AI agent for KiCad: cost, Altium and model support, Gerbers, MCP and where your design data goes."
   path="/blog/faq/"
   ogImage={ogImage}
   ogImageAlt={faqCover.alt}
@@ -46,7 +37,7 @@ const jsonLd = {
     <article>
       <div class="wrap">
         <header>
-          <h1>FAQ</h1>
+          <h1>Copperhead FAQ</h1>
         </header>
 
         {

@@ -70,6 +70,7 @@ export const numberSections = (headings: MarkdownHeading[]) => {
 /** The paper and the repository, labelled by what they are. */
 export const resourcesOf = (a: Article) => {
   const out: { label: string; href: string }[] = [];
+  if (a.data.website) out.push({ label: a.data.website.label, href: a.data.website.href });
   if (a.data.paper) {
     out.push({
       label: a.data.paper.endsWith('.pdf') ? 'Paper (PDF)' : 'Paper source',

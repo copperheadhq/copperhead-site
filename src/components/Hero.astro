@@ -3,7 +3,8 @@ import Backers from "./Backers.astro";
 import { getCollection } from "astro:content";
 import { postPath } from "../blog";
 import { articlePath } from "../research";
-import { links } from "../config";
+import { links, pkg } from "../config";
+import { stats, compact } from "../stats";
 
 // One centred column with a prompt panel in the middle of it, and the backer
 // strip across the foot of the fold:
@@ -51,7 +52,7 @@ import { links } from "../config";
 // button still opens the app but the text stays behind. A line under the box
 // says so.
 //
-// The terminal that used to hold the right half of this fold is one section
+// The terminal that used to hold the right half of this fold is two sections
 // down, in RunDemo.astro, with the stats that caption it.
 //
 // The headline carries the phrase people search for. "Cursor for circuit
@@ -83,13 +84,22 @@ const [latest] = [
 // field it is typed into. Plain ASCII: the script sets them as they are, and
 // the font subset carries nothing more.
 const lead = "Ask Copperhead to design ";
+// The adoption line under the box: the same build-time numbers RunDemo
+// captions the terminal with (stats.ts). Each half is left out when its fetch
+// came back empty, and the line with them.
+const showStats = stats.stars !== null || stats.downloads !== null;
+
 const ideas = [
-  "a USB-C power breakout with a 3 A fuse",
-  "an ESP32 sensor node that sleeps at 50 uA",
-  "a palm-size Bluetooth speaker",
-  "a CAN bus motor driver for two 3 A motors",
-  "a LoRa weather station on a solar cell",
-  "a macro pad with twelve keys and USB-C",
+  "a 6-layer i.MX 8M board with DDR4",
+  "a 48 V to 12 V buck converter for 20 A",
+  "a 3-phase BLDC driver with FOC",
+  "a 16S LiFePO4 BMS with cell balancing",
+  "a 24-bit ADC board for strain gauges",
+  "an nRF52840 wearable that sleeps at 5 uA",
+  "a 4G LTE asset tracker with GNSS",
+  "an isolated RS-485 to CAN FD gateway",
+  "a USB 3.0 camera board for MIPI CSI-2",
+  "a PoE-powered industrial sensor hub",
 ];
 ---
 
@@ -133,8 +143,10 @@ const ideas = [
       <h1>AI for PCB design<span class="stop">.</span></h1>
 
       <p class="sub">
-        Cursor for circuit boards. Describe the board and Copperhead, an open
-        source AI agent, drafts the KiCad schematic, layout and Gerbers.
+        <strong><a href="https://cursor.com" target="_blank" rel="noopener noreferrer">Cursor</a> for circuit boards.</strong>{' '}
+        Copperhead is an open-source AI agent that
+        takes your hardware requirements to enterprise-grade PCBs with
+        built-in simulation and verification.
       </p>
 
       <div class="stage">
@@ -154,10 +166,50 @@ const ideas = [
           <button type="submit" class="send" aria-label="Start building in Copperhead Cloud">
             <span class="send-label">Start building</span>
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-              <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
+              <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 13V3.5M4.5 7 8 3.5 11.5 7"></path>
             </svg>
           </button>
         </form>
+
+        <!-- One line under the box, holding either of two things in the same
+             place: the adoption numbers, or, while an example can be used,
+             the hint saying how. The script writes the hint's words and turns
+             it on (data-hint) only where there is an example on show. -->
+        <div class="below">
+          {
+            showStats && (
+              <p class="proof">
+                {stats.stars !== null && (
+                  <a class="stat" href={links.repo} aria-label={`${stats.stars} stars on GitHub`}>
+                    <svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                      <path
+                        fill="currentColor"
+                        d="M8 .5l2.3 4.66 5.15.75-3.72 3.63.88 5.13L8 12.34l-4.6 2.42.88-5.13L.55 5.9l5.15-.75L8 .5z"
+                      />
+                    </svg>
+                    <strong class="num">{compact(stats.stars)}</strong>
+                    <span class="lbl"><span class="long">GitHub </span>stars</span>
+                  </a>
+                )}
+                {stats.stars !== null && stats.downloads !== null && <span class="sep" aria-hidden="true" />}
+                {stats.downloads !== null && (
+                  <a
+                    class="stat"
+                    href={`https://www.npmjs.com/package/${pkg}`}
+                    aria-label={`${stats.downloads} installs a month on npm`}
+                  >
+                    <strong class="num">{compact(stats.downloads)}</strong>
+                    <span class="lbl">installs / month</span>
+                  </a>
+                )}
+              </p>
+            )
+          }
+
+          <p class="tab-hint" id="hero-tab-hint" hidden>
+            Press <kbd>Tab</kbd> to edit this example or <kbd>Enter</kbd> to try it
+          </p>
+        </div>
 
         <noscript>
           <p class="nojs">Your text is carried over only with JavaScript on.</p>
@@ -216,13 +268,16 @@ const ideas = [
     const IDEAS: string[] = JSON.parse(field.dataset.ideas ?? "[]");
     const TYPE = 42; // ms per character typed
     const ERASE = 18; // per character deleted
-    const HOLD = 1900; // a finished line stays this long
+    const HOLD = 4000; // a finished line stays this long, long enough to read and press
     const GAP = 380; // the pause on the bare opening before the next line
 
     let idea = 0;
     let shown = 0;
     let erasing = false;
     let onScreen = true;
+    // Set while the pointer or focus is on the send button. The example on
+    // show is what an empty box sends, so it stands still meanwhile.
+    let onButton = false;
     // Set while a tick is pending, so undefined means the loop is stopped.
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -251,7 +306,7 @@ const ideas = [
         return;
       }
       if (!onScreen) return;
-      if (document.activeElement === field) {
+      if (document.activeElement === field || onButton) {
         whole();
         return;
       }
@@ -310,10 +365,89 @@ const ideas = [
       });
     }
 
+    // ── Using an example. With focus in an empty box the placeholder holds
+    // one example whole (see whole()), and there are two ways to take it. Tab
+    // writes it into the box to edit, the way an editor accepts its ghost
+    // text. Only an empty box takes Tab; once there is text, Tab moves on to
+    // the button as usual, so a keyboard reader is never held here. And Start
+    // building or Enter on an empty box sends it as it is (see build()). Both
+    // are off under reduced motion, where the placeholder is the static
+    // sentence and there is no example on show. insertText rather than
+    // setting value, so Ctrl+Z takes the fill back out; setRangeText is the
+    // fallback where execCommand is gone.
+    //
+    // The line under the box says which applies, in place of the adoption
+    // numbers, while it does: in the box, Tab or Enter (or, on a touch screen,
+    // the arrow, since there is no Tab key); on the button, that it sends the
+    // example.
+    const send = form.querySelector<HTMLButtonElement>(".send");
+    const hint = form.parentElement?.querySelector<HTMLElement>("#hero-tab-hint");
+    const below = hint?.parentElement;
+    const touch = matchMedia("(hover: none) and (pointer: coarse)");
+    const HINTS = {
+      field: "Press <kbd>Tab</kbd> to edit this example or <kbd>Enter</kbd> to try it",
+      touch: "Tap the arrow to try this example",
+      button: "Starts a chat with this example",
+    };
+    const suggesting = () => IDEAS.length > 0 && !reduce.matches;
+    const showHint = () => {
+      const on = suggesting();
+      if (hint) hint.hidden = !on;
+      for (const el of [field, send]) {
+        if (on) el?.setAttribute("aria-describedby", "hero-tab-hint");
+        else el?.removeAttribute("aria-describedby");
+      }
+      let mode: keyof typeof HINTS | null = null;
+      if (on && !field.value) {
+        if (document.activeElement === field) mode = touch.matches ? "touch" : "field";
+        else if (onButton) mode = "button";
+      }
+      if (hint && mode) hint.innerHTML = HINTS[mode];
+      below?.toggleAttribute("data-hint", mode !== null);
+    };
+    showHint();
+    reduce.addEventListener("change", showHint);
+    for (const type of ["focus", "blur", "input"]) field.addEventListener(type, showHint);
+
+    // Pointer or focus on the button puts the example up whole and holds it,
+    // so what is pressed is what was read. Leaving lets the loop go on.
+    const hold = () => {
+      onButton = true;
+      if (suggesting() && !field.value) {
+        halt();
+        whole();
+      }
+      showHint();
+    };
+    const release = () => {
+      onButton = false;
+      showHint();
+      if (document.activeElement !== field) start(GAP);
+    };
+    send?.addEventListener("pointerenter", hold);
+    send?.addEventListener("pointerdown", hold);
+    send?.addEventListener("focus", hold);
+    send?.addEventListener("pointerleave", release);
+    send?.addEventListener("blur", release);
+
+    field.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.isComposing || field.value || !suggesting()) return;
+      e.preventDefault();
+      halt();
+      whole();
+      const text = LEAD + IDEAS[idea];
+      if (!document.execCommand?.("insertText", false, text)) {
+        field.setRangeText(text, 0, field.value.length, "end");
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+
     // ── The handoff to the app's guest chat. The box is an ordinary text box:
     // the visitor clicks in and types. Start building or Enter goes to
-    // app.copperhead.sh/new#prompt=<text>, and an empty box keeps them here
-    // with the cursor in it. A fragment reaches no server, log or referrer. The
+    // app.copperhead.sh/new#prompt=<text>. An empty box sends the example on
+    // show, whole, and only under reduced motion, with no example on show,
+    // does it keep them here with the cursor in it. A fragment reaches no server, log or referrer. The
     // app reads it once (lib/guest/prompt.ts in copperhead-cloud) and takes at
     // most 8,000 characters, which is this box's limit too. Only this script
     // puts the text there. The form's action is the same address and the
@@ -321,13 +455,23 @@ const ideas = [
     // but carries nothing; the <noscript> line under the box tells the reader.
     // A named field would carry the text without script, in a query string
     // that every server and log on the way can read.
-    const target = () => {
-      const text = field.value.trim();
+    // A lone surrogate (half an emoji, cut or pasted) makes
+    // encodeURIComponent throw. toWellFormed swaps it for U+FFFD; Safari
+    // before 16.4 and Firefox before 119 lack it, so there the same swap is
+    // done by hand. The pattern takes whole pairs first and replaces only what
+    // is left over, without a lookbehind, which those same browsers cannot
+    // parse. If encoding still fails, the visitor goes to the app without the
+    // text rather than being left on a button that does nothing.
+    const SURROGATES = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g;
+    const wellFormed = (text: string) =>
+      text.toWellFormed?.() ?? text.replace(SURROGATES, (m) => (m.length === 2 ? m : "�"));
+    const target = (text: string) => {
       if (!text) return form.action;
-      // A lone surrogate (half an emoji, cut or pasted) makes
-      // encodeURIComponent throw. toWellFormed swaps it for U+FFFD where the
-      // browser has it.
-      return `${form.action}#prompt=${encodeURIComponent(text.toWellFormed?.() ?? text)}`;
+      try {
+        return `${form.action}#prompt=${encodeURIComponent(wellFormed(text))}`;
+      } catch {
+        return form.action;
+      }
     };
 
     // The way out: the app starts loading at once, and while it does the page
@@ -357,10 +501,10 @@ const ideas = [
       back = null;
     };
 
-    const go = () => {
+    const go = (text: string) => {
       if (leaving) return;
       // Before anything changes, so a throw leaves the page as it was.
-      const href = target();
+      const href = target(text);
       leaving = true;
 
       if (!reduce.matches) {
@@ -377,10 +521,15 @@ const ideas = [
       location.assign(href);
     };
 
-    // Build: there has to be something to build first.
+    // Build what was typed, or with an empty box the example on show.
     const build = () => {
-      if (field.value.trim()) go();
-      else field.focus();
+      const typed = field.value.trim();
+      if (typed) go(typed);
+      else if (suggesting()) {
+        halt();
+        whole();
+        go(LEAD + IDEAS[idea]);
+      } else field.focus();
     };
 
     form.addEventListener("submit", (e) => {
@@ -463,6 +612,7 @@ const ideas = [
      The width is in rem, not px, so a reader with a larger default text size
      gets a wider panel to match and the line counts below still hold. */
   .stage {
+    position: relative;
     width: min(100%, 47.5rem);
     margin: clamp(22px, 4.4svh, 40px) auto 0;
   }
@@ -661,6 +811,30 @@ const ideas = [
     text-wrap: balance;
   }
 
+  .sub strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* A dashed copper underline drawn as a background, not text-decoration:
+     browsers draw dashed decoration with uneven, size-dependent dashes, and
+     a gradient gives the same 4px dash and 3px gap everywhere. */
+  .sub a {
+    color: inherit;
+    text-decoration: none;
+    padding-bottom: 0.12em;
+    background-image: linear-gradient(to right, var(--copper) 4px, transparent 4px);
+    background-size: 7px 1px;
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    transition: color 0.15s ease;
+  }
+
+  .sub a:hover,
+  .sub a:focus-visible {
+    color: var(--copper);
+  }
+
   /* ── The panel, to the cloud app's prompt: a 28px pill on the panel fill
      with a stronger hairline, 8px of padding and a 40px copper button beside
      the field. The one rounded box on a square site, on purpose: it is the
@@ -762,6 +936,125 @@ const ideas = [
   .send:focus-visible {
     outline: 2px solid var(--copper);
     outline-offset: 2px;
+  }
+
+  /* The line under the box. The numbers and the Tab hint share one grid
+     cell, so they sit in the same place and swap by fading: the numbers
+     normally, the hint while the box has focus and is empty. The cell is
+     always a line tall, so the swap moves nothing. */
+  .below {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    min-height: 1.5rem;
+    margin-top: 14px;
+  }
+
+  .below > * {
+    grid-area: 1 / 1;
+  }
+
+  .proof {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin: 0;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    transition: opacity 0.16s ease, visibility 0.16s;
+  }
+
+  .stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45em;
+    white-space: nowrap;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stat:hover,
+  .stat:hover .lbl {
+    color: var(--text);
+  }
+
+  .stat .ico {
+    flex: none;
+    align-self: center;
+    color: var(--copper);
+  }
+
+  .stat .num {
+    color: var(--text);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The narrowest phones would wrap the line onto two and strand the dot;
+     "748 stars" says the same with the star beside it. */
+  @media (max-width: 26em) {
+    .stat .long {
+      display: none;
+    }
+  }
+
+  /* 320px: a size down and a tighter gap keep it to the one line. */
+  @media (max-width: 21.5em) {
+    .proof {
+      gap: 0.4rem 0.7rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  .sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--line-hi);
+  }
+
+  .tab-hint {
+    margin: 0;
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease;
+  }
+
+  /* :global because the script writes the hint's words, keys and all, and
+     Astro's scoping marks only the markup it compiled. */
+  .tab-hint :global(kbd) {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1px solid var(--line-hi);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+  }
+
+  /* The swap. The script sets data-hint while a hint applies. */
+  .below[data-hint] .tab-hint {
+    opacity: 1;
+  }
+
+  .below[data-hint] .proof {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab-hint,
+    .proof {
+      transition: none;
+    }
   }
 
   /* Shown only with no script, under the box: the button still opens the

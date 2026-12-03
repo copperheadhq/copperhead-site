@@ -90,7 +90,7 @@ hold. Typing grows the field up to its CSS `max-height`.
 
 ### Scaling the terminal
 
-The terminal is one section down, in `RunDemo.astro` (`#quickstart`), beside
+The terminal is two sections down, in `RunDemo.astro` (`#quickstart`), beside
 the install lines and the brief they point at. `TerminalDemo.astro` has **one
 scale knob**: `font-size` on `.term`. Width, chrome height, padding and radius
 are all stated in `em` against it, so changing that number resizes the whole
@@ -215,7 +215,7 @@ conflicts with the spec, the visual direction won:
   caveat on copper noted in spec §8.
 - **Hero visual.** A terminal showing an agent run, the prompt "add a USB-C
   power input to the key" and the tool calls it makes, was the hero's visual.
-  It now sits one section down, in `RunDemo.astro`, beside the quickstart. It
+  It now sits two sections down, in `RunDemo.astro`, beside the quickstart. It
   is DOM and CSS keyframes, not a recorded GIF, so the text stays selectable and
   crisp at any zoom for ~6 KB. It stays inside the W-5 rule by taking its
   *format* from the Copperhead source rather than from a screenshot; every tool

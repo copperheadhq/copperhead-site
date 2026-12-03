@@ -59,12 +59,14 @@ const commitments = [
 
 <section id="metering" class="details">
   <div class="wrap">
-    <h2 class="section-title">Three ways to pay for a run.</h2>
-    <p class="section-intro">
-      Every design run is an agent loop that spends model tokens. Copperhead
-      never subsidizes those tokens. You either bring your own key, or run on
-      managed inference that is metered above cost.
-    </p>
+    <div class="sx-head">
+      <h2 class="section-title">Three ways to pay for a run.</h2>
+      <p class="section-intro">
+        Every design run is an agent loop that spends model tokens. Copperhead
+        never subsidizes those tokens. You either bring your own key, or run
+        on managed inference that is metered above cost.
+      </p>
+    </div>
 
     <ul class="modes">
       {
@@ -82,7 +84,9 @@ const commitments = [
 
 <section id="compare" class="details">
   <div class="wrap">
-    <h2 class="section-title">How the four tiers compare.</h2>
+    <div class="sx-head">
+      <h2 class="section-title">How the four tiers compare.</h2>
+    </div>
 
     {/* data-bleed-ok: the 720px table scrolls inside this box by design, so
         the shots.mjs audit should not report it as page overflow. */}
@@ -113,11 +117,13 @@ const commitments = [
 
 <section id="open-core" class="details">
   <div class="wrap">
-    <h2 class="section-title">The free CLI stays free.</h2>
-    <p class="section-intro">
-      Paid plans only ever add hosting, collaboration and governance on top of
-      files you already own. They never wall off the work itself.
-    </p>
+    <div class="sx-head">
+      <h2 class="section-title">The free CLI stays free.</h2>
+      <p class="section-intro">
+        Paid plans only ever add hosting, collaboration and governance on top
+        of files you already own. They never wall off the work itself.
+      </p>
+    </div>
 
     <div class="callout">
       <div class="callout-copy">
@@ -156,7 +162,7 @@ const commitments = [
   /* ── Metering modes ── */
   .modes {
     list-style: none;
-    margin: 3.25rem 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -168,7 +174,7 @@ const commitments = [
 
   .mode {
     background: var(--bg);
-    padding: 30px 28px 32px;
+    padding: 20px;
   }
 
   .mode-tag {
@@ -178,20 +184,21 @@ const commitments = [
   }
 
   .mode h3 {
-    font-size: 1.1rem;
-    margin: 0.6rem 0 0;
+    font-size: 1.12rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin: 0.45rem 0 0;
   }
 
   .mode p {
     color: var(--text-dim);
-    font-size: 0.96rem;
-    line-height: 1.6;
-    margin: 0.7rem 0 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    margin: 0.45rem 0 0;
   }
 
   /* ── Comparison table ── */
   .table-scroll {
-    margin-top: 3rem;
     overflow-x: auto;
     border: 2px solid var(--line);
   }
@@ -200,7 +207,7 @@ const commitments = [
     width: 100%;
     min-width: 720px;
     border-collapse: collapse;
-    font-size: 0.92rem;
+    font-size: 0.86rem;
   }
 
   thead th {
@@ -208,8 +215,8 @@ const commitments = [
     text-align: left;
     font-weight: 600;
     color: var(--text);
-    padding: 16px 20px;
-    font-size: 0.95rem;
+    padding: 11px 16px;
+    font-size: 0.88rem;
   }
 
   .vh {
@@ -225,13 +232,13 @@ const commitments = [
     text-align: left;
     font-weight: 500;
     color: var(--text);
-    padding: 14px 20px;
+    padding: 9px 16px;
     white-space: nowrap;
   }
 
   tbody td {
     color: var(--text-dim);
-    padding: 14px 20px;
+    padding: 9px 16px;
     vertical-align: top;
   }
 
@@ -254,11 +261,10 @@ const commitments = [
 
   /* ── Open-hardware callout ── */
   .callout {
-    margin-top: 3rem;
     display: flex;
     align-items: center;
     gap: 32px;
-    padding: 32px 36px;
+    padding: 22px 24px;
     border: 2px solid color-mix(in srgb, var(--copper) 45%, transparent);
     background: color-mix(in srgb, var(--copper) 7%, var(--bg));
   }
@@ -269,7 +275,7 @@ const commitments = [
 
   .callout .big {
     margin: 0;
-    font-size: 1.12rem;
+    font-size: 1rem;
     line-height: 1.55;
     color: var(--text);
     max-width: 68ch;
@@ -281,9 +287,9 @@ const commitments = [
   }
 
   .callout .lic {
-    margin: 0.85rem 0 0;
+    margin: 0.5rem 0 0;
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.74rem;
     color: var(--text-dim);
   }
 
@@ -296,8 +302,8 @@ const commitments = [
     .callout {
       flex-direction: column;
       align-items: flex-start;
-      gap: 20px;
-      padding: 24px;
+      gap: 16px;
+      padding: 20px;
     }
 
     .callout .apply {
@@ -308,7 +314,7 @@ const commitments = [
   /* ── Open-core commitments ── */
   .commitments {
     list-style: none;
-    margin: 3.25rem 0 0;
+    margin: 16px 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -320,24 +326,26 @@ const commitments = [
 
   .commit {
     background: var(--bg);
-    padding: 30px 28px 32px;
+    padding: 20px;
   }
 
   .commit h3 {
-    font-size: 1.08rem;
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
 
   .commit p {
     color: var(--text-dim);
-    font-size: 0.96rem;
-    line-height: 1.6;
-    margin: 0.7rem 0 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    margin: 0.45rem 0 0;
   }
 
   .closer {
-    margin: 2.5rem 0 0;
+    margin: 1.5rem 0 0;
     color: var(--text-dim);
-    font-size: 1.02rem;
+    font-size: 0.9rem;
   }
 
   @media (max-width: 940px) {
@@ -347,60 +355,17 @@ const commitments = [
     }
   }
 
-  /* Tighten the details half on phones: less padding, closer rows, smaller
-     type, and a scrollable table that keeps its columns legible. */
+  /* Phones: the table keeps its columns legible by scrolling in its box. */
   @media (max-width: 620px) {
-    .modes,
-    .commitments {
-      margin-top: 1.75rem;
-    }
-
-    .mode,
-    .commit {
-      padding: 22px 20px 24px;
-    }
-
-    .mode h3,
-    .commit h3 {
-      font-size: 1.05rem;
-    }
-
-    .mode p,
-    .commit p {
-      font-size: 0.92rem;
-      margin-top: 0.55rem;
-    }
-
-    .table-scroll {
-      margin-top: 1.75rem;
-    }
-
     table {
       min-width: 560px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
 
-    thead th {
-      padding: 12px 14px;
-      font-size: 0.84rem;
-    }
-
+    thead th,
     tbody th,
     tbody td {
-      padding: 11px 14px;
-    }
-
-    .callout {
-      margin-top: 1.75rem;
-    }
-
-    .callout .big {
-      font-size: 1.02rem;
-    }
-
-    .closer {
-      margin-top: 2rem;
-      font-size: 0.96rem;
+      padding: 9px 12px;
     }
   }
 </style>
