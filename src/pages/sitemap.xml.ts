@@ -24,6 +24,7 @@ export const GET: APIRoute = async () => {
     { loc: '/status/', changefreq: 'monthly', priority: '0.5' },
     { loc: '/about/', changefreq: 'monthly', priority: '0.6' },
     { loc: '/careers/', changefreq: 'monthly', priority: '0.6' },
+    { loc: '/brand/', changefreq: 'monthly', priority: '0.4' },
     // The pages collection, signed-off entries only (src/signoff.ts): a draft
     // has no route in a production build, so it cannot be listed here either.
     ...Object.values(await liveHrefs()).map((loc) => ({

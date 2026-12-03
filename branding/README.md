@@ -31,6 +31,13 @@ live in `COPY.md`.
 | `png/copperhead-linkedin-banner.png`, `-light.png` | The LinkedIn company page cover, 2256 x 382 (2x of the 1128 x 191 LinkedIn asks for). Source is `diagrams/linkedin-banner.html`; regenerate with `node scripts/render-banner.mjs` |
 | `kicad/copperhead-mark-5mm.kicad_mod` | The mark as a KiCad silkscreen footprint, 5 mm square, for putting on boards the agent helped design |
 
+The site's brand page at `/brand/` serves these files straight out of this
+folder (`src/pages/brand/[...file].ts`), so a re-exported file reaches it on
+the next build. The page names each file it offers and fails the build if one
+is missing, so renaming or removing a file here means updating
+`src/pages/brand/index.astro` in the same change. Its usage rules restate the
+Usage section below; keep the two in step.
+
 The SVGs are the masters. If a size or color you need is missing, export it
 from the SVG rather than scaling a PNG.
 

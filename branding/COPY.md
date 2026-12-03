@@ -125,6 +125,7 @@ Checked against the surfaces themselves, not from memory.
 | `copperhead-site` repo description (GitHub) | none — describes the repo |
 | `package.json` description (this repo) | none — describes the repo |
 | GitHub / X / LinkedIn bio | Social bio — not verified |
+| Brand page (`/brand/`) | Tagline, one-liner, short description, social bio: read from this file at build time by `src/brand.ts`, so they cannot drift |
 
 If you change a block here, change it on the surfaces above in the same
 pass. Copy that only got fixed in one place is how two versions of the
