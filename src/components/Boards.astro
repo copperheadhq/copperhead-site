@@ -1,0 +1,463 @@
+---
+import { Image } from "astro:assets";
+import osc3d from "../assets/boards/555-oscillator-3d.png";
+import oscPcb from "../assets/boards/555-oscillator-pcb.png";
+import buck3d from "../assets/boards/tps5430-buck-3d.png";
+import buckPcb from "../assets/boards/tps5430-buck-pcb.png";
+import logger3d from "../assets/boards/stm32-data-logger-3d.png";
+import loggerPcb from "../assets/boards/stm32-data-logger-pcb.png";
+
+// Three boards designed with Copperhead, each with its own public repository
+// under copperheadhq. A showcase rather than a benchmark: no timings and no
+// board statistics, because the repositories do not record how long a design
+// took and a number we could not point at does not go on the page.
+//
+// Each board has two pictures, both made with kicad-cli 10 from the .kicad_pcb
+// at the repository's head:
+//
+//   3d   raytraced, populated and angled, one camera for all three:
+//        `pcb render --side top --rotate -38,0,-22 --zoom 0.8 --quality high
+//        --background transparent`, trimmed to the board with the render's
+//        soft shadow cut away.
+//   pcb  the PCB editor's view of the routing: `pcb export svg --mode-single
+//        --page-size-mode 2 -l B.Cu,In2.Cu,In1.Cu,F.Cu,F.Silkscreen,Edge.Cuts`
+//        in KiCad's default layer colours, on a copy with the copper pours
+//        removed so the tracks show rather than a flood of ground. Layers at
+//        85% opacity. Exported on the editor's navy (#001023), then made
+//        transparent by colour-to-alpha against that navy: each pixel keeps
+//        the colour and alpha that reproduce it over navy (within 1/255), and
+//        the navy itself goes fully clear. The tile behind it sets the ground.
+//
+// The logger is portrait in its file, so both of its pictures turn it 90
+// degrees (the render at -38,0,68, the plot rotated after export) to sit
+// landscape like the other two.
+// Its USB-C, battery, microSD, button and two ICs have no model in KiCad's
+// library, so its 3D render swaps in the stand-ins its README names (GCT
+// USB4105, JST PH-K, Hirose DM3D, TL3342, WQFN-16, WSON-6), as the
+// repository's own renders do.
+//
+// All three are open source. The licence on each card is the one its README
+// gives for the hardware (hardware/, fab/ and 3d/); the docs and images are
+// CC-BY-4.0 in all three. The buck moved from CERN-OHL-S-2.0 to Apache-2.0 on
+// 2026-11-30, so check the README before copying a licence from one card to
+// another.
+const boards = [
+  {
+    kind: "Test equipment",
+    name: "555 bench oscillator",
+    blurb:
+      "An adjustable square wave from about 10 kHz to 1 MHz, powered over USB-C and brought out on a BNC.",
+    views: {
+      "3d": { src: osc3d, alt: "3D render of the 555 oscillator: USB-C on the left, a blue trimmer, the range switch, the timer and a BNC connector off the right edge." },
+      pcb: { src: oscPcb, alt: "Routed copper of the 555 oscillator: every trace on the top layer, from the USB-C pads through the timer to the BNC." },
+    },
+    licence: "CERN-OHL-S-2.0",
+    repo: "https://github.com/copperheadhq/copperhead-555-oscillator",
+  },
+  {
+    kind: "Power",
+    name: "TPS5430 buck converter",
+    blurb:
+      "12 V in and 5 V out at up to 3 A, for an industrial control cabinet, with fuse and reverse-polarity protection.",
+    views: {
+      "3d": { src: buck3d, alt: "3D render of the buck converter: green screw terminals at each end, the fuse, two electrolytic capacitors, the regulator and a large shielded inductor." },
+      pcb: { src: buckPcb, alt: "Routed copper of the buck converter: wide power paths on the top layer and a fence of ground stitching vias around the edge." },
+    },
+    licence: "Apache-2.0",
+    repo: "https://github.com/copperheadhq/copperhead-tps5430-buck-converter",
+  },
+  {
+    kind: "Embedded",
+    name: "STM32 data logger",
+    blurb:
+      "A pocket logger that records temperature, humidity, pressure and motion to microSD for months on one LiPo cell.",
+    views: {
+      "3d": { src: logger3d, alt: "3D render of the data logger: the STM32 in the centre, a microSD slot on the right, a Qwiic connector at the top and USB-C and battery connectors at the bottom." },
+      pcb: { src: loggerPcb, alt: "Routed copper of the data logger: dense signal routing on the top layer around the STM32, with the bottom layer in blue." },
+    },
+    licence: "CERN-OHL-S-2.0",
+    repo: "https://github.com/copperheadhq/copperhead-stm32-data-logger",
+  },
+];
+
+const viewLabels = { "3d": "3D", pcb: "PCB" } as const;
+---
+
+<section id="boards" class="boards">
+  <div class="wrap">
+    <div class="sx-head">
+      <h2 class="section-title">Boards made with Copperhead.</h2>
+      <p class="section-intro">
+        Each one started as a written brief and ended as a KiCad project with
+        gerbers. All three are open source, and every schematic, layout and
+        decision log is public under an open licence.
+      </p>
+    </div>
+
+    <ul class="grid">
+      {
+        boards.map((b) => (
+          <li class="card" data-view="3d">
+            <div class="shot">
+              {(["3d", "pcb"] as const).map((v) => (
+                <Image
+                  class:list={["view", `view-${v}`]}
+                  src={b.views[v].src}
+                  alt={b.views[v].alt}
+                  widths={[400, 640, 960]}
+                  sizes="(max-width: 760px) calc(100vw - 44px), 400px"
+                  loading="lazy"
+                />
+              ))}
+            </div>
+            <div class="body">
+              {/* The category and the view switch share the first row, so the
+                  switch never sits over the picture. The switch is hidden
+                  until the script below runs: with JavaScript off the card
+                  shows its 3D render and offers nothing it cannot do. */}
+              <div class="head">
+                <p class="kind">{b.kind}</p>
+                <div class="switch" role="group" aria-label={`${b.name} view`} hidden>
+                  {(["3d", "pcb"] as const).map((v) => (
+                    <button type="button" data-set={v} aria-pressed={v === "3d" ? "true" : "false"}>
+                      {viewLabels[v]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <h3>{b.name}</h3>
+              <p class="blurb">{b.blurb}</p>
+              <div class="foot">
+                <p class="licence">
+                  <span class="oss">Open source</span>
+                  {b.licence}
+                </p>
+                <a class="gh" href={b.repo} aria-label={`${b.name} on GitHub`}>
+                  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                    <path
+                      fill="currentColor"
+                      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+                    />
+                  </svg>
+                  GitHub
+                </a>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  // The 3D / PCB switch on each card. Progressive: the buttons ship hidden and
+  // are revealed here, so a reader without JavaScript gets the 3D render alone.
+  //
+  // The cards also flip between the two views on their own, each on its own
+  // timeline: every card holds a view for AUTO_MS, and card n starts n thirds
+  // of that late, so the flips roll across the row rather than landing
+  // together. Three seconds is long enough to take in a dense board and short
+  // enough that the second view is found without a click. The cycle only runs
+  // while the section is on screen and the tab is visible, holds on a card
+  // while the pointer or keyboard focus is in it, and stops for good on a card
+  // once its switch is clicked: a reader who picked a view keeps it. Reduced
+  // motion turns the cycle off.
+  //
+  // Each card opens on a view picked at random, independently, so a visit
+  // does not always lead with the same three renders. Without JavaScript the
+  // markup's 3D view stands.
+  const AUTO_MS = 3000;
+
+  const section = document.getElementById("boards");
+  const cards = [...document.querySelectorAll<HTMLElement>("#boards .card")];
+  const chosen = new WeakSet<HTMLElement>();
+  const held = new Set<HTMLElement>();
+
+  const show = (card: HTMLElement, view: string) => {
+    card.dataset.view = view;
+    for (const b of card.querySelectorAll<HTMLButtonElement>(".switch button")) {
+      b.setAttribute("aria-pressed", String(b.dataset.set === view));
+    }
+  };
+
+  for (const card of cards) {
+    const sw = card.querySelector<HTMLElement>(".switch");
+    if (!sw) continue;
+    sw.hidden = false;
+    card.dataset.instant = "";
+    show(card, Math.random() < 0.5 ? "3d" : "pcb");
+    // Fetch the second picture now that it can be asked for, so the first
+    // switch is not a wait on a lazy image.
+    card.querySelector<HTMLImageElement>(".view-pcb")?.setAttribute("loading", "eager");
+    sw.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-set]");
+      if (!btn?.dataset.set) return;
+      chosen.add(card);
+      show(card, btn.dataset.set);
+    });
+    card.addEventListener("pointerenter", () => held.add(card));
+    card.addEventListener("pointerleave", () => held.delete(card));
+    card.addEventListener("focusin", () => held.add(card));
+    card.addEventListener("focusout", (e) => {
+      if (!card.contains(e.relatedTarget as Node | null)) held.delete(card);
+    });
+  }
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let timers: number[] = [];
+  let onScreen = false;
+
+  const flip = (card: HTMLElement) => {
+    if (chosen.has(card) || held.has(card)) return;
+    show(card, card.dataset.view === "pcb" ? "3d" : "pcb");
+  };
+
+  const sync = () => {
+    const run = onScreen && !document.hidden && !still.matches;
+    if (run && timers.length === 0) {
+      cards.forEach((card, n) => {
+        const start = window.setTimeout(() => {
+          flip(card);
+          timers.push(window.setInterval(() => flip(card), AUTO_MS));
+        }, AUTO_MS + (n * AUTO_MS) / cards.length);
+        timers.push(start);
+      });
+    }
+    if (!run && timers.length > 0) {
+      // A timeout id and an interval id share one pool, so clearing both
+      // ways is safe whichever kind each id is.
+      for (const t of timers) {
+        window.clearTimeout(t);
+        window.clearInterval(t);
+      }
+      timers = [];
+    }
+  };
+
+  // Two frames: the first paints the opening views, the second restores the
+  // fade for every flip after them.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      for (const card of cards) delete card.dataset.instant;
+    }),
+  );
+
+  if (section) {
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      sync();
+    }, { threshold: 0.25 }).observe(section);
+  }
+  document.addEventListener("visibilitychange", sync);
+  still.addEventListener("change", sync);
+</script>
+
+<style>
+  .section-title {
+    max-width: none;
+  }
+
+  /* The site's card system, as in Features: a 2px hairline frame with
+     page-white cells divided by 1px gutters of the same tone. */
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 2px solid var(--line);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* One 3:2 box for both views of every board, the shape the three boards
+     share once the logger is turned landscape. The 3D render is transparent
+     and sits on the theme's panel tone; the PCB plot is transparent and
+     sits on the dark theme's panel tone in both themes, since KiCad's layer
+     colours are made for a dark ground. The box fades between the two. */
+  .shot {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    transition: background-color 0.4s ease;
+  }
+
+  /* color-scheme: dark makes --panel's light-dark() resolve to its dark
+     value here whatever the page theme, so this tile tracks the token. */
+  .card[data-view="pcb"] .shot {
+    color-scheme: dark;
+    background: var(--panel);
+  }
+
+  /* Set for the first frame only, while the script picks each card's opening
+     view, so a card that opens on its PCB does not fade into it. */
+  .card[data-instant] .shot,
+  .card[data-instant] .view {
+    transition: none;
+  }
+
+  .view {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 3%;
+    box-sizing: border-box;
+    object-fit: contain;
+    transition: opacity 0.4s ease;
+  }
+
+  /* The plot carries its own margin, transparent now, so it needs none. */
+  .view-pcb {
+    padding: 0;
+  }
+
+  .view-pcb,
+  .card[data-view="pcb"] .view-3d {
+    opacity: 0;
+  }
+
+  .card[data-view="pcb"] .view-pcb {
+    opacity: 1;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* A two-way segmented switch, on the category row. */
+  .switch {
+    display: flex;
+    flex: none;
+    border: 1px solid var(--line-hi);
+  }
+
+  .switch[hidden] {
+    display: none;
+  }
+
+  .switch button {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+
+  .switch button + button {
+    border-left: 1px solid var(--line-hi);
+  }
+
+  .switch button[aria-pressed="true"] {
+    background: var(--copper);
+    color: var(--on-copper);
+  }
+
+  .switch button:focus-visible {
+    outline: 2px solid var(--copper);
+    outline-offset: 1px;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 16px 20px 14px;
+  }
+
+  .kind {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--copper);
+  }
+
+  .card h3 {
+    margin: 0.4rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .blurb {
+    margin: 0.4rem 0 0.9rem;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  /* Licence on the left, the repository on the right, pinned to the bottom
+     of the tallest card in the row so the three footers line up. */
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .licence {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  .oss {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--copper);
+    margin-right: 6px;
+  }
+
+  .gh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: none;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .gh:hover {
+    color: var(--copper);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shot,
+    .view {
+      transition: none;
+    }
+  }
+
+  /* Straight from three columns to one: three cards in two columns would
+     leave an empty grey cell in the frame. */
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

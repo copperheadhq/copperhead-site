@@ -3,7 +3,8 @@ import Base from "../layouts/Base.astro";
 import Navbar from "../components/Navbar.astro";
 import Hero from "../components/Hero.astro";
 import RunDemo from "../components/RunDemo.astro";
-import Proof from "../components/Proof.astro";
+import Boards from "../components/Boards.astro";
+import Sectors from "../components/Sectors.astro";
 import Demo from "../components/Demo.astro";
 import Features from "../components/Features.astro";
 import Footer from "../components/Footer.astro";
@@ -12,8 +13,8 @@ import Faq from "../components/Faq.astro";
 
 // Sections share the page colour and are told apart by a hairline: each one
 // starts on the same 1px rule the footer's top edge draws. Demo only
-// renders once public/copperhead-demo.mp4 exists; RunDemo, directly under the
-// hero, carries the animated terminal until then and after.
+// renders once public/copperhead-demo.mp4 exists; RunDemo, two sections under
+// the hero, carries the animated terminal until then and after.
 //
 // No FAQPage here, though the FAQ section shows questions. They are a slice of
 // /blog/faq/, which carries them as FAQPage. A question is marked up on one
@@ -24,8 +25,9 @@ import Faq from "../components/Faq.astro";
   <Navbar />
   <main>
     <Hero />
+    <Boards />
     <RunDemo />
-    <Proof />
+    <Sectors />
     <Demo />
     <Features />
     <PricingTiers id="pricing" />

@@ -1,10 +1,11 @@
 ---
 import { links } from "../config";
 
-// Four tiers on one row, in the cal.com pricing shape: a large headline, a
-// one-line lede, then a card each for CLI / Cloud / Team /
-// Enterprise. Cloud is the emphasised card (cal.com highlights one column in a
-// dark fill); here it takes a copper frame instead, the site's one accent.
+// Four tiers on one row: protoflow.ai's section head (title and lede side by
+// side), then a card each for CLI / Cloud / Team / Enterprise, set as close as
+// protoflow sets its cards. Cloud is the emphasised card, in a copper frame,
+// the site's one accent. Cloud is also the one tier a visitor can start on the
+// spot: its button opens the app on a free trial, with no card asked for.
 // Copy is anchored to the pricing model doc; nothing paid is ever required to
 // use Copperhead fully. The free CLI does every core operation.
 interface Tier {
@@ -42,13 +43,13 @@ const tiers: Tier[] = [
     price: "$49",
     unit: "per user / month",
     blurb: "Hosted runs on private repos, with a web viewer.",
-    cta: { label: "Let's talk", href: links.getStarted },
-    note: "Free for open hardware repos",
+    cta: { label: "Start free trial", href: links.app },
+    note: "Free trial, no credit card required",
     featured: true,
     headline: "Everything in CLI, plus:",
     features: [
+      "Free for open hardware repos",
       "Hosted runs, no local setup, from anywhere",
-      "Private repositories",
       "Web viewer: chat, live schematic and board render, ERC/DRC status",
       "Run history and shareable check reports",
       "One-click gerber, DXF/STEP, render and BOM export",
@@ -97,31 +98,23 @@ interface Props {
   page?: boolean;
 }
 const { id = 'top', page = false } = Astro.props;
+// On /pricing/ the title is the page's one h1 and each tier sits under it as
+// an h2. On the homepage the hero owns the h1, so the title is a section h2
+// and the tiers step down to h3. .section-title and .name set the type, so the
+// tags change the outline and nothing on screen.
+const Title = page ? 'h1' : 'h2';
+const Tier = page ? 'h2' : 'h3';
 ---
 
 <section id={id} class="tiers">
   <div class="wrap">
-    <div class="top">
-      <div class="head">
-        {
-          page ? (
-            <h1 class="section-title">Pricing</h1>
-          ) : (
-            <>
-              <h1 class="section-title">What the paid plans add.</h1>
-              <p class="section-intro">
-                Copperhead is open core. The CLI is free and does the design
-                work on its own. The paid plans add hosting, team features and
-                the audit trail a compliance review asks for.
-              </p>
-            </>
-          )
-        }
-      </div>
-
-      <div class="actions">
-        <a class="btn btn-primary" href={links.getStarted}>Talk to sales</a>
-      </div>
+    <div class="sx-head">
+      <Title class="section-title">{page ? "Pricing" : "What the paid plans add."}</Title>
+      <p class="section-intro">
+        Copperhead is open core. The CLI is free and does the design work on
+        its own. The paid plans add hosting, team features and the audit trail
+        a compliance review asks for.
+      </p>
     </div>
 
     <ul class="grid">
@@ -129,7 +122,7 @@ const { id = 'top', page = false } = Astro.props;
         tiers.map((t) => (
           <li class:list={["card", { featured: t.featured }]}>
             {t.featured && <span class="badge">Most popular</span>}
-            <h2 class="name">{t.name}</h2>
+            <Tier class="name">{t.name}</Tier>
 
             <div class="price">
               <span class="amount">{t.price}</span>
@@ -190,31 +183,11 @@ const { id = 'top', page = false } = Astro.props;
     padding-top: 0;
   }
 
-  /* On desktop the CTA sits at the right, level with the last line of the
-     intro, so it doesn't spend a row of its own above the cards. */
-  .top {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 48px;
-  }
-
-  .section-intro {
-    max-width: 58ch;
-  }
-
-  .actions {
-    flex: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  /* Four separate bordered cards with a gap, cal.com style, not the shared
-     1px-gutter frame used elsewhere, because one card needs its own accent. */
+  /* Four cards with a gap, at protoflow's card scale: 14px corners, a 1px
+     edge, 20px of padding and copy a size under the body. */
   .grid {
     list-style: none;
-    margin: 3.5rem 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -223,98 +196,106 @@ const { id = 'top', page = false } = Astro.props;
   }
 
   /* Row subgrid, so name, price, meta, blurb, CTA and feature list each sit on
-     a track shared by all four cards. That is what actually aligns the CTAs:
-     the previous approach padded .blurb to a min-height and hoped, which held
-     until a tier carried a different combination of the optional addon and note
-     rows — Enterprise did, and its "Talk to sales" sat proud of the three
-     "Let's talk" buttons beside it. Every card emits the same seven in-flow
-     children — name, price, meta, blurb, CTA, feature heading, feature list —
-     with .meta present but empty where a tier carries no addon or note. The
-     badge is absolutely positioned, so it is not a grid item and does not
-     count toward the span. */
+     a track shared by all four cards. That is what aligns the CTAs whichever
+     of the optional addon and note rows a tier carries. Every card emits the
+     same seven in-flow children — name, price, meta, blurb, CTA, feature
+     heading, feature list — with .meta present but empty where a tier carries
+     neither. The badge is absolutely positioned, so it is not a grid item and
+     does not count toward the span. */
   .card {
     display: grid;
     grid-template-rows: subgrid;
     grid-row: span 7;
+    /* A subgrid inherits the parent's 16px gap between its own rows, which
+       would set every row of the card 16px apart on top of its margins. */
+    row-gap: 0;
     background: var(--panel);
-    border: 2px solid var(--line);
-    padding: 28px 26px 30px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
   }
 
   /* The wash is mixed into the page rather than into a fixed white, so on the
      dark theme it comes out a warm near-black lift rather than a pale band. */
   .card.featured {
-    border-color: color-mix(in srgb, var(--copper) 45%, transparent);
+    border-color: color-mix(in srgb, var(--copper) 55%, transparent);
     background: color-mix(in srgb, var(--copper) 6%, var(--bg));
     position: relative;
   }
 
   .badge {
     position: absolute;
-    top: -11px;
-    left: 26px;
-    padding: 3px 10px;
+    top: -10px;
+    left: 20px;
+    padding: 3px 9px;
+    border-radius: 999px;
     background: var(--copper);
     color: var(--on-copper);
-    font-size: 0.7rem;
+    font-size: 0.66rem;
     font-weight: 600;
     letter-spacing: 0.02em;
   }
 
   .name {
-    font-size: 1.15rem;
-    font-weight: 600;
     margin: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
   }
 
   .price {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 1.1rem;
+    gap: 6px;
+    margin-top: 0.75rem;
   }
 
   .amount {
     font-family: var(--display);
-    font-size: 2.5rem;
+    font-size: 2rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     line-height: 1;
   }
 
   .unit {
     color: var(--text-dim);
-    font-size: 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .addon,
+  .tier-note {
+    margin: 0.4rem 0 0;
+    font-size: 0.78rem;
   }
 
   .addon {
-    margin: 0.55rem 0 0;
     color: var(--text);
-    font-size: 0.85rem;
     font-weight: 500;
   }
 
   .tier-note {
-    margin: 0.55rem 0 0;
     color: var(--copper);
-    font-size: 0.82rem;
   }
 
   .blurb {
+    margin: 0.6rem 0 1rem;
     color: var(--text-dim);
-    font-size: 0.95rem;
+    font-size: 0.86rem;
     line-height: 1.5;
-    margin: 1rem 0 1.5rem;
   }
 
   .card .btn {
     width: 100%;
+    height: 38px;
+    font-size: 0.85rem;
   }
 
   .feat-head {
-    margin: 1.75rem 0 1rem;
-    font-size: 0.85rem;
+    margin: 1.1rem 0 0.6rem;
+    font-size: 0.78rem;
     font-weight: 500;
     color: var(--text);
   }
@@ -325,20 +306,22 @@ const { id = 'top', page = false } = Astro.props;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.7rem;
+    gap: 0.45rem;
   }
 
   .feats li {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     color: var(--text-dim);
-    font-size: 0.9rem;
+    font-size: 0.84rem;
     line-height: 1.45;
   }
 
   .check {
     flex: none;
-    margin-top: 2px;
+    width: 13px;
+    height: 13px;
+    margin-top: 3px;
     color: var(--copper);
   }
 
@@ -348,70 +331,19 @@ const { id = 'top', page = false } = Astro.props;
     }
   }
 
-  @media (max-width: 860px) {
-    .top {
-      display: block;
-    }
-
-    .actions {
-      margin-top: 2rem;
-    }
-  }
-
   @media (max-width: 560px) {
     .tiers {
       /* Clear the 60px fixed navbar, then a comfortable gap above the headline. */
       padding-block-start: 103px;
     }
 
-    .actions {
-      gap: 10px;
-      margin-top: 1.5rem;
-    }
-
-    .actions .btn {
-      font-size: 0.85rem;
-      padding: 0.6rem 1.1rem;
-    }
-
     .grid {
       grid-template-columns: 1fr;
       gap: 12px;
-      margin-top: 2rem;
-    }
-
-    .card {
-      padding: 22px 20px 24px;
-    }
-
-    .badge {
-      left: 20px;
-    }
-
-    .price {
-      margin-top: 0.9rem;
     }
 
     .amount {
-      font-size: 2.15rem;
-    }
-
-    .blurb {
-      min-height: 0;
-      margin: 0.85rem 0 1.2rem;
-      font-size: 0.92rem;
-    }
-
-    .feat-head {
-      margin: 1.35rem 0 0.85rem;
-    }
-
-    .feats {
-      gap: 0.6rem;
-    }
-
-    .feats li {
-      font-size: 0.88rem;
+      font-size: 1.85rem;
     }
   }
 </style>

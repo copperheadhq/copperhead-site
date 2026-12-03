@@ -1,13 +1,24 @@
 ---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Wordmark from './Wordmark.astro';
 import { links } from '../config';
+import { has } from '../assets';
 import { stats, compact } from '../stats';
+import { postPath, coverArt } from '../blog';
+import { articlePath } from '../research';
+import { openRoles } from '../careers';
 
 // Fixed top bar, proportioned after mastra.ai: a solid 60px antigrid bar, 15px
 // medium links sitting left of centre next to the logo, a near-white GitHub
-// chip and a copper "Let's talk" pill where mastra runs its white Sign Up
+// chip and a copper "Book a demo" pill where mastra runs its white Sign Up
 // button. Below the tablet width the links and CTAs collapse into a hamburger
 // drop panel (mastra's mobile behaviour); a few lines of JS drive the toggle.
+//
+// The link row is protoflow.ai's: most top-level items are menus rather than
+// links, each opening a full-width panel under the bar (columns of titled
+// links, a feature card on the right, a row of follow-on links along the
+// foot). In the mobile drawer the same menus become accordions.
 interface Props {
   /** False on subpages, where the brand mark has to navigate rather than scroll. */
   home?: boolean;
@@ -15,18 +26,168 @@ interface Props {
 
 const { home = true } = Astro.props;
 
-const nav = [
-  { label: 'Research', href: links.research },
-  { label: 'Pricing', href: links.pricing },
-  { label: 'Blog', href: links.blog },
-  { label: 'Docs', href: links.docs },
-  // Careers took Discord's place here. Discord is still one click away in the
-  // footer's Connect row, where the other community links already live; open
-  // roles are the thing a reader arrives looking for and cannot find by
-  // guessing.
-  { label: 'Careers', href: links.careers },
-  { label: 'About', href: links.about },
+type Item = { label: string; href: string; note?: string };
+type Col = { title: string; items: Item[] };
+type Card = { href: string; title: string; note: string; cover?: string };
+type Menu = { id: string; label: string; cols: Col[]; card?: Card; foot: Item[] };
+type Top = Menu | Item;
+
+const byDate = <T extends { data: { date: Date } }>(a: T, b: T) =>
+  b.data.date.valueOf() - a.data.date.valueOf();
+const posts = (await getCollection('blog')).sort(byDate);
+const articles = (await getCollection('research')).sort(byDate);
+
+// A post named here by slug drops out of the menu if it is renamed or
+// removed, rather than leaving a link to a 404 in every page's header.
+const post = (id: string, note: string): Item[] => {
+  const p = posts.find((x) => x.id === id);
+  return p ? [{ label: p.data.title, href: postPath(p.id), note }] : [];
+};
+const cardFor = (
+  e: { id: string; data: { title: string; description: string; cover?: string } } | undefined,
+  path: (id: string) => string,
+): Card | undefined =>
+  e && { href: path(e.id), title: e.data.title, note: e.data.description, cover: e.data.cover };
+
+const meet = posts.find((p) => p.id === 'meet-copperhead');
+
+const top: Top[] = [
+  {
+    id: 'product',
+    label: 'Product',
+    cols: [
+      {
+        title: 'Copperhead',
+        items: [
+          { label: 'Try it in the browser', href: links.newChat, note: 'Start a board from a prompt, no account needed' },
+          { label: 'Copperhead Cloud', href: links.app, note: 'The hosted platform' },
+          { label: 'Open source CLI', href: links.repo, note: 'Runs on the KiCad files in your own repository' },
+        ],
+      },
+      {
+        title: 'How it works',
+        items: [
+          ...post('from-brief-to-gerbers', 'One command, eight stages, each gated on the last'),
+          ...post('spec-gated-in-verification-gated-out', 'The two invariants that keep the agent safe'),
+          ...post('drift-is-a-build-failure', 'Why out-of-sync artifacts are what ship to fab'),
+        ],
+      },
+      {
+        title: 'Under the hood',
+        items: [
+          { label: 'Fang', href: links.fang, note: 'The hardware kernel behind simulation and verification' },
+          { label: 'Docs', href: links.docs, note: 'The full documentation' },
+        ],
+      },
+    ],
+    card: cardFor(meet, postPath),
+    foot: [
+      { label: 'Try it free', href: links.newChat },
+      // Gated like Demo.astro: the link appears once public/copperhead-demo.mp4
+      // exists, rather than sending every page's header to a 404 until then.
+      ...(has.video ? [{ label: 'Watch the demo', href: links.demoVideo }] : []),
+      { label: 'Pricing', href: links.pricing },
+    ],
+  },
+  {
+    id: 'research',
+    label: 'Research',
+    cols: [
+      {
+        title: 'Articles',
+        items: articles.slice(0, 4).map((a) => ({ label: a.data.title, href: articlePath(a.id) })),
+      },
+      {
+        title: 'Code and data',
+        items: [
+          { label: 'copperhead-research', href: links.researchRepo, note: 'The code and data behind every study' },
+          { label: 'Repository stats', href: links.stats, note: 'Traffic to the repo, recorded daily' },
+        ],
+      },
+    ],
+    card: cardFor(articles[0], articlePath),
+    foot: [
+      { label: 'All research', href: links.research },
+      { label: 'Research on GitHub', href: links.researchRepo },
+    ],
+  },
+  // A plain link rather than a menu: protoflow.ai gives its
+  // benchmark the same treatment. It leaves the site for copperbench.org.
+  { label: 'Benchmark', href: links.copperbench },
+  {
+    id: 'resources',
+    label: 'Resources',
+    cols: [
+      {
+        title: 'Learn',
+        items: [
+          { label: 'Blog', href: links.blog, note: 'Write-ups, teardowns and launches' },
+          { label: 'Docs', href: links.docs, note: 'The full documentation' },
+          { label: 'FAQ', href: links.faq, note: 'Cost, limits and what happens to your files' },
+          { label: 'Pricing', href: links.pricing, note: 'Free CLI, Cloud, Team and Enterprise plans' },
+        ],
+      },
+      {
+        title: 'Latest posts',
+        items: posts.slice(0, 4).map((p) => ({ label: p.data.title, href: postPath(p.id) })),
+      },
+      {
+        title: 'Project',
+        items: [
+          { label: 'Status', href: links.status, note: 'Uptime of the hosted services' },
+          { label: 'GitHub', href: links.repo, note: 'Source, issues and discussion' },
+        ],
+      },
+    ],
+    card: cardFor(posts[0], postPath),
+    foot: [
+      { label: 'Join the Discord', href: links.discord },
+      { label: 'Star on GitHub', href: links.repo },
+    ],
+  },
+  {
+    id: 'company',
+    label: 'Company',
+    cols: [
+      {
+        title: 'Company',
+        items: [
+          { label: 'About', href: links.about, note: 'Who builds Copperhead' },
+          {
+            label: 'Careers',
+            href: links.careers,
+            note: openRoles.length ? `${openRoles.length} open role${openRoles.length === 1 ? '' : 's'}` : 'Open roles',
+          },
+          { label: 'Contact', href: links.contact, note: links.contact.replace('mailto:', '') },
+        ],
+      },
+      {
+        title: 'Community',
+        items: [
+          { label: 'Discord', href: links.discord },
+          { label: 'X', href: links.x },
+          { label: 'LinkedIn', href: links.linkedin },
+          { label: 'YouTube', href: links.youtube },
+          { label: 'Reddit', href: links.reddit },
+        ],
+      },
+    ],
+    card: openRoles.length
+      ? {
+          href: links.careers,
+          title: "We're hiring",
+          note: openRoles.map((r) => r.title).join(', '),
+        }
+      : undefined,
+    foot: [
+      { label: 'Book a demo', href: links.getStarted },
+      { label: 'Careers', href: links.careers },
+    ],
+  },
 ];
+
+const isMenu = (t: Top): t is Menu => 'cols' in t;
+const art = (c?: Card) => (c?.cover ? coverArt(c.cover) : null);
 ---
 
 <header class="bar" data-open="false">
@@ -41,22 +202,128 @@ const nav = [
          back at the end of the row. -->
     <div class="menu" id="nav-menu" data-open="false">
       <div class="menu-inner">
-      <nav aria-label="Primary">
+      {/* Desktop row. Each panel sits inside its own <li>, after its button, so
+          Tab walks from a trigger straight into the open panel and on to the
+          next trigger, and the pointer can travel from button to panel without
+          leaving the item. The panel is position:fixed under the bar, which is
+          why nothing between it and the viewport may carry a transform. */}
+      <nav class="primary" aria-label="Primary">
+        <ul class="top">
+          {
+            top.map((t) =>
+              isMenu(t) ? (
+                <li class="has-menu" data-menu={t.id}>
+                  <button
+                    class="trigger"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls={`mn-${t.id}`}
+                  >
+                    {t.label}
+                    <svg class="chev" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false">
+                      <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <div class="panel" id={`mn-${t.id}`} data-open="false" inert>
+                    <div class:list={['panel-in', { 'has-card': t.card }]}>
+                      <div class="cols" style={`--n: ${t.cols.length}`}>
+                        {t.cols.map((c) => (
+                          <div>
+                            <p class="mh">{c.title}</p>
+                            <ul>
+                              {c.items.map((i) => (
+                                <li>
+                                  <a href={i.href}>
+                                    <b>{i.label}</b>
+                                    {i.note && <span>{i.note}</span>}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                      {t.card && (
+                        <a class="card" href={t.card.href}>
+                          {(() => {
+                            const a = art(t.card);
+                            if (!a) return null;
+                            return a.optimised ? (
+                              <span class="card-media">
+                                <Image class="on-light" src={a.light} alt="" widths={[260, 520]} sizes="260px" format="webp" loading="lazy" decoding="async" />
+                                <Image class="on-dark" src={a.dark} alt="" widths={[260, 520]} sizes="260px" format="webp" loading="lazy" decoding="async" />
+                              </span>
+                            ) : (
+                              <span class="card-media">
+                                <img src={a.light} alt="" loading="lazy" decoding="async" />
+                              </span>
+                            );
+                          })()}
+                          <b>{t.card.title}</b>
+                          <span class="card-note">{t.card.note}</span>
+                        </a>
+                      )}
+                      <div class="foot">
+                        {t.foot.map((f) => (
+                          <a href={f.href}>{f.label}</a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              ) : (
+                <li class="plain">
+                  <a href={t.href}>{t.label}</a>
+                </li>
+              ),
+            )
+          }
+        </ul>
+      </nav>
+
+      {/* Drawer row: the same menus as accordions, protoflow's mobile sheet.
+          Native <details>, so it opens without script and announces itself. */}
+      <nav class="sheet" aria-label="Primary">
         <ul>
           {
-            nav.map((l) => (
-              <li>
-                <a href={l.href}>{l.label}</a>
-              </li>
-            ))
+            top.map((t) =>
+              isMenu(t) ? (
+                <li>
+                  <details>
+                    <summary>
+                      {t.label}
+                      <svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+                        <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </summary>
+                    <div class="sheet-body">
+                      {t.cols.map((c) => (
+                        <div>
+                          <p class="mh">{c.title}</p>
+                          {c.items.map((i) => (
+                            <a href={i.href}>{i.label}</a>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                </li>
+              ) : (
+                <li>
+                  <a class="sheet-top" href={t.href}>
+                    {t.label}
+                  </a>
+                </li>
+              ),
+            )
           }
         </ul>
       </nav>
 
       {/* The hosted platform's front door. A destination, not an action, so it
           reads in the link tier rather than as a second pill beside the CTA —
-          the bar already has exactly one loud thing in it and that is "Let's
-          talk". It sits inside .menu with the links so the mobile drop panel
+          the bar already has exactly one loud thing in it and that is "Book a
+          demo". It sits inside .menu with the links so the mobile drop panel
           carries it, same as the CTA. */}
       <a class="signin" href={links.app}>Sign in</a>
 
@@ -119,7 +386,7 @@ const nav = [
     </div>
 
       <a class="waitlist" href={links.getStarted}>
-        <span class="label">Let's talk</span>
+        <span class="label">Book a demo</span>
         <span class="tip" aria-hidden="true"
           ><svg viewBox="0 0 16 16" width="14" height="14" focusable="false"
             ><path
@@ -135,6 +402,11 @@ const nav = [
       </div>
     </div>
 
+    {/* Phones and tablets only. The drawer's copy of Sign in sat two taps
+        deep, behind the burger and below every menu; a returning user is the
+        one visitor who knows exactly where they are going, so it waits in the
+        bar beside the burger instead, and the drawer drops its own. */}
+    <a class="bar-signin" href={links.app}>Sign in</a>
 
     <button
       class="burger"
@@ -175,7 +447,7 @@ const nav = [
      against this box rather than packed after the wordmark — see below. */
   .inner {
     position: relative;
-    max-width: var(--maxw);
+    max-width: 1440px; /* wider than --maxw: see the centring note below */
     margin-inline: auto;
     padding: 0 32px;
     height: var(--nav-h);
@@ -205,8 +477,14 @@ const nav = [
     order: 0;
   }
 
-  nav {
+  .primary,
+  .sheet {
     order: 1;
+  }
+
+  /* The drawer's accordions; the desktop row has its own panels. */
+  .sheet {
+    display: none;
   }
 
   .actions {
@@ -225,35 +503,39 @@ const nav = [
     order: 5;
   }
 
-  /* Centred on the bar, not packed after the wordmark. Their own comment on the
-     block is explicit about it — "sits in the centre column of the grid, so its
-     midpoint is the bar's midpoint" — and it is a three-column grid there:
-     logo, links, buttons. Absolute centring gets the same result out of this
-     flex row without moving the CTA out of .menu, which has to stay where it is
-     so the mobile drawer can carry it.
+  /* Centred on the screen, not packed after the wordmark and not centred in
+     the space beside it: protoflow's and mastra's bar, where the row's
+     midpoint is the viewport's.
 
-     gap-6 in their markup: 24px between labels, and the labels carry no padding
-     of their own. */
-  nav {
+     Centred with auto margins between two insets, not left:50% and a
+     translate: a transform here would become the containing block for the
+     panels' position:fixed and pin them to this row instead of the viewport.
+
+     The right cluster (toggle, stars, Sign in, CTA) is about 250px wider than
+     the wordmark, so a screen-centred row needs room on the right. Two things
+     give it that:
+
+       - .inner (above) is 1440px wide at most rather than the page's 1328px --maxw, so
+         on wide screens the wordmark and CTA sit 56px outside the content
+         edge. That leaves the 497px row 296px to the wordmark and 50px to the
+         toggle, measured.
+       - Where even that is too narrow, the right inset moves the row left by
+         half of itself, and only as far as it must: 1420px - 100vw is zero
+         from 1420 up (dead centre) and grows one pixel per pixel below, which
+         holds the toggle 40px clear. At the 1180 drawer breakpoint it is
+         240px, a 120px shift, leaving 46px to the wordmark.
+
+     Anything added to either half has to be measured again: the collision is
+     silent and lands on the innermost items first. */
+  .primary {
     position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    right: clamp(0px, 1420px - 100vw, 240px);
+    width: max-content;
+    margin-inline: auto;
   }
 
-  /* Six links since About joined the row, and the right half (toggle, stars,
-     Sign in, CTA) is the wider one, so between the drawer breakpoint and the
-     width where .inner stops growing the centred row ran into the toggle: 20px
-     of overlap at 1180, clear only from about 1240. Through that band the row
-     gives up 48px of centring to the logo side, which still has 170px spare at
-     1180. Raising the drawer breakpoint instead would have put 1280px laptops
-     on the hamburger. */
-  @media (min-width: 1180px) and (max-width: 1339.98px) {
-    nav {
-      transform: translateX(calc(-50% - 48px));
-    }
-  }
-
-  nav ul {
+  .top {
     list-style: none;
     display: flex;
     align-items: center;
@@ -264,23 +546,21 @@ const nav = [
 
   /* Full-strength ink, not the dim grey: supermemory sets every nav link in the
      same near-black as its body copy, so the row reads as one even weight and
-     the only thing louder than it is the company.
+     the only thing louder than it is the company. DM Sans 500 at 15px on
+     -0.01em and 140%; the GitHub count and the CTA label share the tier.
 
-     Every value here is theirs, the face included: DM Sans 500 at 15px on
-     -0.01em and 140%. This row used to be Space Grotesk 400, picked by matching
-     ink coverage over equal-height word boxes — 0.315 against their 0.314 —
-     because carrying a third family for one component was not worth 8.5 KB.
-     That reasoning holds for a match at a distance and does not hold for a
-     match: two faces at the same coverage still differ in every skeleton, and
-     the bar is the one component that is meant to be theirs outright. Subset,
-     the third family costs less than either Plex weight this site already
-     dropped.
-
-     The rest of the bar's 15px tier — the GitHub count, the CTA label — moves
-     with it. They are one row at one size, and a face change to some of them
-     would split a tier that the whole bar is built to read as one. */
-  nav a {
+     Menu triggers and plain links are set alike, so the row reads as one list
+     and the chevron is the only thing telling the two apart. */
+  .top > li > a,
+  .trigger {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
     color: var(--text);
     text-decoration: none;
     font-family: var(--nav);
@@ -293,19 +573,247 @@ const nav = [
   }
 
   /* The label has no padding, so the pointer target is drawn rather than
-     inherited — theirs is `inset: -10px -8px; min-height: 40px`, which keeps a
-     40px target under a 21px line box without spacing the row out. */
-  nav a::after {
+     inherited: `inset: -10px -8px; min-height: 40px` keeps a 40px target under
+     a 21px line box without spacing the row out. */
+  .top > li > a::after,
+  .trigger::after {
     content: '';
     position: absolute;
     inset: -10px -8px;
     min-height: 40px;
   }
 
-  /* Their hover dims the label; it does not put a pill behind it. */
-  nav a:hover {
+  /* Hover dims the label; it does not put a pill behind it. An open menu's
+     trigger stays at full ink, so the label the panel belongs to is the one
+     that reads as lit. */
+  .top > li > a:hover,
+  .trigger:hover {
     color: var(--text-dim);
-    background: none;
+  }
+
+  .trigger[aria-expanded='true'] {
+    color: var(--text);
+  }
+
+  .chev {
+    flex: none;
+    transition: transform 0.2s ease;
+  }
+
+  .trigger[aria-expanded='true'] .chev {
+    transform: rotate(180deg);
+  }
+
+  /* ── Menu panel, protoflow's mega menu: page-wide under the bar's rule, the
+     content held to the bar's own measure, a soft shadow cast down onto the
+     page. Fixed rather than absolute because the row it lives in is itself
+     absolutely placed; top is the bar's height plus its 1px rule. ── */
+  .panel {
+    position: fixed;
+    top: calc(var(--nav-h) + 1px);
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - var(--nav-h) - 1px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 24px 48px -24px
+      light-dark(rgba(12, 16, 28, 0.28), rgba(0, 0, 0, 0.85));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition:
+      opacity 0.24s ease,
+      transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s linear 0.24s;
+  }
+
+  .panel[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition:
+      opacity 0.24s ease,
+      transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s;
+  }
+
+  .panel-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px 40px;
+    max-width: var(--maxw);
+    margin-inline: auto;
+    padding: 28px 32px 0;
+  }
+
+  .panel-in.has-card {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  /* Section labels in the mono, small and spaced: they name a column, they are
+     not themselves a destination. */
+  .mh {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 0.71875rem; /* 11.5px */
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .cols ul {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The wash reaches 10px past the text on each side, pulled back by the
+     negative margin, so the titles still sit flush with the column label.
+     Squared, like everything else on this site. */
+  .cols a {
+    display: block;
+    margin: 0 -10px;
+    padding: 8px 10px;
+    text-decoration: none;
+    transition: background-color 0.12s ease;
+  }
+
+  .cols a:hover {
+    background: var(--wash);
+  }
+
+  .cols b {
+    display: block;
+    font-family: var(--nav);
+    font-size: 0.9375rem; /* 15px */
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .cols a span {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--body);
+    font-size: 0.8125rem; /* 13px */
+    line-height: 1.4;
+    color: var(--text-dim);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    text-decoration: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .card:hover {
+    border-color: var(--line-hi);
+  }
+
+  /* No fixed ratio and no object-fit crop: the covers come in two shapes (the
+     rendered post cards are 40:21, the research covers 16:9) and both carry
+     text to their edges, so any one box trims one of them. Each image sets
+     its own height at full width instead. */
+  .card-media {
+    display: block;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .card-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Theme pairing, PostCard's rule: the dark render on the dark page, in both
+     the explicit-toggle and the OS-preference path. */
+  .card-media .on-dark {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .card-media .on-light {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .card-media .on-dark {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .card-media .on-light {
+      display: none;
+    }
+
+    :global(:root:not([data-theme='light'])) .card-media .on-dark {
+      display: block;
+    }
+  }
+
+  .card b {
+    padding: 14px 16px 0;
+    font-family: var(--nav);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  /* Descriptions are written as full meta-description sentences; three lines
+     is the card's share of one. */
+  .card-note {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    margin: 4px 16px 16px;
+    font-family: var(--body);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--text-dim);
+  }
+
+  .foot {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin-top: 4px;
+    padding: 16px 0 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .foot a {
+    font-family: var(--nav);
+    font-size: 0.90625rem; /* 14.5px */
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .foot a:hover {
+    color: var(--copper);
   }
 
   /* The quiet half of a button pair: an outlined box beside the copper pill,
@@ -529,9 +1037,10 @@ const nav = [
   }
 
   /* Solid CTA in supermemory's "Start Building" slot, measured off it: a 36px
-     box, the label on 20px of side padding at the same 15px medium as the nav
-     links beside it, and a 37px arrow cap parted from the label by a rule struck
-     through the fill. Square corners, saturated ground, white label — the one
+     box, the label at the same 15px medium as the nav links beside it, and an
+     arrow cap parted from the label by a rule struck through the fill. Their
+     20px side padding and 37px cap are cut to 14px and 30px here, so the button
+     sits a little tighter beside Sign in. Square corners, saturated ground, white label — the one
      emphasised destination in the bar. Copper here, blue there. */
   a.waitlist {
     display: inline-flex;
@@ -557,14 +1066,14 @@ const nav = [
   a.waitlist .label {
     display: inline-flex;
     align-items: center;
-    padding: 0 20px;
+    padding: 0 14px;
   }
 
   /* The rule is struck through the fill in the label's own colour, so it
      survives the label going from white on copper to near-black on copper. */
   a.waitlist .tip {
     flex: none;
-    width: 37px;
+    width: 30px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -575,6 +1084,31 @@ const nav = [
      slot, cross-fading with a scale-and-blur rather than morphing bars. Their
      exact curve and values — the closed icon shrinks to .25 and blurs 4px as
      the open one comes up, which reads as one icon dissolving into the other. */
+  /* The bar's own sign-in box, the drawer breakpoint and below; the desktop
+     row carries a.signin in its place. The same outlined box at a phone's
+     size: 34px tall rather than 36, 14px rather than 15. */
+  .bar-signin {
+    display: none;
+    align-items: center;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-family: var(--nav);
+    font-size: 0.875rem; /* 14px */
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--text);
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .bar-signin:hover {
+    background: var(--panel-hi);
+    border-color: var(--line-hi);
+  }
+
   .burger {
     display: none;
     margin-left: auto;
@@ -664,19 +1198,38 @@ const nav = [
       padding-inline: 16px;
     }
 
-    .burger {
+    /* Sign in takes the auto margin and the burger follows it at the row's
+       6px gap, so the pair sits together at the right edge. Same `order` as the
+       burger, so source order puts Sign in first. */
+    .bar-signin {
       display: inline-flex;
+      order: 5;
       margin-left: auto;
     }
 
-    nav {
-      position: static;
-      transform: none;
+    .burger {
+      display: inline-flex;
+      margin-left: 0;
     }
 
+    .primary {
+      display: none;
+    }
+
+    .sheet {
+      display: block;
+    }
+
+    /* The whole screen below the bar, with .menu-inner scrolling inside it.
+       It used to grow only as tall as its rows, which on a phone stopped it
+       halfway down with the hero showing through underneath; a sheet that
+       covers the page reads as a menu, a short one as something left open.
+       Height runs between two lengths rather than to auto, so it transitions. */
     .menu {
       display: grid;
-      grid-template-rows: 0fr;
+      height: 0;
+      overflow: hidden;
+      grid-template-rows: 1fr;
       position: absolute;
       /* +1px, not a bare 100%: `top` resolves against the containing block's
          padding box, and .bar's rule sits outside it — at 100% this panel
@@ -686,14 +1239,11 @@ const nav = [
       left: 0;
       right: 0;
       background: var(--bg);
-      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .menu[data-open='true'] {
-      grid-template-rows: 1fr;
-      border-bottom: 1px solid var(--line);
-      box-shadow: 0 14px 28px -18px
-        light-dark(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.8));
+      height: calc(100dvh - var(--nav-h) - 1px);
     }
 
     .menu-inner {
@@ -701,7 +1251,9 @@ const nav = [
       flex-direction: column;
       align-items: stretch;
       gap: 0;
-      overflow: hidden;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       opacity: 0;
       transform: translateY(-4px);
       transition:
@@ -717,7 +1269,7 @@ const nav = [
 
     /* Source order is links, github, CTA; the desktop `order` values would
        reshuffle the column. */
-    nav {
+    .sheet {
       order: 1;
     }
 
@@ -733,64 +1285,103 @@ const nav = [
       order: 4;
     }
 
-    /* px-6 and the 16px of top padding are theirs; the vertical rhythm inside
-       the column is not. Their py-2 gives a 37px row on a 4px gap, and that is
-       the one part of this drawer that does not survive contact with a thumb —
-       tried at their values, and it mis-taps. 14px of padding on a 21px line
-       box makes a 49px row, and 6px of gap puts 55px between the centres of
-       adjacent targets, comfortably past the 44px minimum.
+    /* protoflow's sheet: every menu a ruled accordion row, the plain links
+       ruled rows between them. 14px of padding on a 21px line box makes a 49px
+       row, past the 44px minimum a thumb needs.
 
        The padding rides on the children rather than on .menu-inner: padding on
        the clipped wrapper counts toward its height, so a closed panel at 0fr
        would still show a band of it. */
-    nav ul {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 6px;
-      padding: 16px 24px 0;
+    /* 16px sides, the bar's own inset at this width, so the rows start under
+       the wordmark and end under the close button. */
+    .sheet ul {
+      list-style: none;
+      margin: 0;
+      padding: 4px 16px 0;
     }
 
-    /* display:block is load-bearing, not tidiness: these anchors are inline in
-       the drawer, and vertical padding on an inline box does not grow the line
-       box — the 14px was being applied and changing nothing, leaving a 30px
-       pitch. As blocks the padding counts, and the row is the 49px it reads as. */
-    nav a {
-      display: block;
+    .sheet li {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sheet summary,
+    .sheet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       padding: 14px 0;
       line-height: 21px;
-      font-size: 0.9375rem; /* 15px */
+      font-family: var(--nav);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      list-style: none;
     }
 
-    nav a::after {
+    .sheet summary::-webkit-details-marker {
       display: none;
     }
 
-    nav a:hover {
+    .sheet summary .chev {
       color: var(--text-dim);
     }
 
-    /* Not a drawer row — the drawer's rows are a list of places to go, and this
-       is now a control, so it stacks with the CTA at the foot of the panel
-       rather than trailing the links. Full width and 46px to match the pill it
-       sits on, and the same 24px side margin, so the two read as one block of
-       two buttons. The 14px above it is the pill's own top margin, which moves
-       up here; the pill keeps only the 18px that closes the column. */
+    .sheet details[open] summary .chev {
+      transform: rotate(180deg);
+    }
+
+    /* Groups are parted by 16px; links inside a group sit on their own 44px
+       rows with no gap, so a list reads as a list rather than a column of
+       separate things. */
+    .sheet-body {
+      display: grid;
+      gap: 16px;
+      padding: 0 0 18px 12px;
+    }
+
+    .sheet-body .mh {
+      margin: 0 0 2px;
+    }
+
+    /* Block, so the vertical padding grows the row: inline anchors would keep
+       their padding and still sit on a 21px pitch. */
+    .sheet-body a {
+      display: block;
+      padding: 11px 0 12px;
+      line-height: 21px;
+      font-family: var(--nav);
+      font-size: 0.9375rem; /* 15px */
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text-dim);
+      text-decoration: none;
+    }
+
+    .sheet-body a:hover,
+    .sheet-top:hover {
+      color: var(--text);
+    }
+
+    /* In the bar beside the burger at this width (.bar-signin), so the drawer
+       does not carry a second copy. */
     a.signin {
-      justify-content: center;
-      height: 46px;
-      padding: 0 14px;
-      margin: 14px 24px 0;
+      display: none;
     }
 
     /* GitHub is a drawer row like their "Join Discord": icon, label, py-2. The
        theme toggle rides at the far end of that row rather than taking a row of
        its own — it is a control, not a destination, and the drawer's rows are a
        list of places to go. Source order puts it first, so `order` moves it. */
+    /* margin-top:auto sends the GitHub row and the CTA to the foot of the
+       sheet when the list is shorter than the screen. */
     .actions {
       display: flex;
       align-items: center;
-      margin: 6px 0 0;
-      padding: 0 24px;
+      margin: auto 0 0;
+      padding: 12px 16px 0;
     }
 
     a.gh {
@@ -807,16 +1398,22 @@ const nav = [
 
     .theme {
       order: 2;
-      margin: 0 4px 0 auto;
+      margin: 0 0 0 auto;
     }
 
-    /* mt-3, then the column's own 16px of bottom padding. Full width, so
-       opening the menu never takes the page's main action off screen — their
-       reasoning, in their own comment. */
+    /* Full width and stuck to the foot of the sheet, so opening an accordion
+       never scrolls the page's main action out of reach. The spread shadow in
+       the page colour masks the rows scrolling past behind it and around it,
+       inside the sheet's clip. */
     a.waitlist {
+      position: sticky;
+      bottom: 16px;
+      z-index: 1;
+      flex: none;
       height: 46px;
-      margin: 10px 24px 18px;
+      margin: 12px 16px 16px;
       font-size: 0.9375rem;
+      box-shadow: 0 0 0 16px var(--bg);
     }
 
     a.waitlist .label {
@@ -830,6 +1427,9 @@ const nav = [
   @media (prefers-reduced-motion: reduce) {
     .menu,
     .menu-inner,
+    .panel,
+    .panel[data-open='true'],
+    .chev,
     .burger .ic,
     .theme .ic,
     .theme .knob {
@@ -898,6 +1498,9 @@ const nav = [
       menu.dataset.open = String(open);
       burger.setAttribute('aria-expanded', String(open));
       menu.inert = collapsed.matches && !open;
+      // The sheet covers the page, so the page behind it holds still: without
+      // this a swipe on a sheet too short to scroll moves the page instead.
+      document.documentElement.style.overflow = open && collapsed.matches ? 'hidden' : '';
     };
 
     setOpen(false);
@@ -910,14 +1513,106 @@ const nav = [
       if ((e.target as HTMLElement).closest('a')) setOpen(false);
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') setOpen(false);
-    });
-
     // A tap anywhere off the bar dismisses it, which is what a drawer that
     // overlays the page has to do to not feel stuck open.
     document.addEventListener('click', (e) => {
       if (bar.dataset.open === 'true' && !bar.contains(e.target as Node)) setOpen(false);
+    });
+
+    // ── Desktop menus, on protoflow's hover intent. Pointing at a trigger
+    // opens its panel after 110ms, so a pointer crossing the row on its way
+    // somewhere else does not flash panels open; moving between triggers while
+    // one is open swaps instantly. Leaving the item closes after 180ms, long
+    // enough to cross the strip of bar between a trigger and its panel.
+    //
+    // A click toggles, except within 400ms of the panel opening: a click
+    // usually arrives right after the hover that already opened it, and that
+    // click means "open", not "close again".
+    const items = [...bar.querySelectorAll<HTMLLIElement>('.has-menu')];
+    let current: string | null = null;
+    let openedAt = 0;
+    let openTimer: number | undefined;
+    let closeTimer: number | undefined;
+
+    const show = (id: string | null) => {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+      if (id !== current) openedAt = Date.now();
+      current = id;
+      for (const li of items) {
+        const on = li.dataset.menu === id;
+        li.querySelector('.trigger')!.setAttribute('aria-expanded', String(on));
+        const panel = li.querySelector<HTMLElement>('.panel')!;
+        panel.dataset.open = String(on);
+        panel.inert = !on;
+      }
+    };
+
+    const hover = (id: string | null) => {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+      if (current === null && id !== null) openTimer = window.setTimeout(() => show(id), 110);
+      else show(id);
+    };
+
+    const leave = () => {
+      clearTimeout(openTimer);
+      closeTimer = window.setTimeout(() => show(null), 180);
+    };
+
+    // Mouse only. A touch on a trigger also fires pointerenter, and letting it
+    // open the panel would make the click that follows close it again.
+    const mouse = (e: PointerEvent) => e.pointerType === 'mouse';
+
+    for (const li of items) {
+      const id = li.dataset.menu!;
+      const trigger = li.querySelector<HTMLButtonElement>('.trigger')!;
+
+      li.addEventListener('pointerenter', (e) => mouse(e) && hover(id));
+      li.addEventListener('pointerleave', (e) => mouse(e) && leave());
+
+      trigger.addEventListener('click', () =>
+        show(current === id && Date.now() - openedAt > 400 ? null : id),
+      );
+
+      // Tabbing out of an open menu closes it. Only when focus lands somewhere
+      // else on the page: a click on a panel's blank space moves focus to
+      // nothing, and that must not shut the panel under the pointer.
+      li.addEventListener('focusout', (e) => {
+        const to = e.relatedTarget as Node | null;
+        if (current === id && to && !li.contains(to)) show(null);
+      });
+
+      li.querySelector('.panel')!.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a')) show(null);
+      });
+    }
+
+    // A plain link in the row closes whatever menu is open as the pointer
+    // reaches it, so the row behaves as one strip rather than a set of islands.
+    for (const li of bar.querySelectorAll<HTMLLIElement>('.top > .plain')) {
+      li.addEventListener('pointerenter', (e) => mouse(e) && hover(null));
+    }
+
+    collapsed.addEventListener('change', () => show(null));
+
+    document.addEventListener('click', (e) => {
+      if (current !== null && !bar.contains(e.target as Node)) show(null);
+    });
+
+    // Escape closes an open panel and puts focus back on its trigger, so a
+    // keyboard user is left where they opened it; otherwise it closes the
+    // drawer, as before.
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (current !== null) {
+        const li = items.find((x) => x.dataset.menu === current);
+        const inside = li?.contains(document.activeElement);
+        show(null);
+        if (inside) li!.querySelector<HTMLButtonElement>('.trigger')!.focus();
+        return;
+      }
+      setOpen(false);
     });
   }
 </script>

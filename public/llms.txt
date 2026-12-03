@@ -25,7 +25,7 @@ Key facts:
 
 - [Documentation](https://docs.copperhead.sh/): full Copperhead documentation (Astro Starlight site)
 - [Pricing](https://copperhead.sh/pricing/): the open core split: free CLI, Cloud, Team, Enterprise and free Cloud for open hardware
-- [FAQ](https://copperhead.sh/blog/faq/): cost, what it refuses to do, whether it replaces an engineer and where design data goes
+- [FAQ](https://copperhead.sh/blog/faq/): whether AI can design a PCB, cost, KiCad and Altium support, models and MCP, Gerbers and where design data goes
 - [GitHub repository](https://github.com/copperheadhq/copperhead): source code, issues and the best place to ask questions
 
 ## Blog
@@ -40,7 +40,7 @@ Key facts:
 
 ## Research
 
-- [copperbench: Can language models edit real hardware designs?](https://copperhead.sh/research/copperbench/): a benchmark for language-model agents on verified hardware edits — real KiCad boards, electrical verification as the oracle and cost reported alongside pass rate
+- [copperbench: Can language models edit real hardware designs?](https://copperhead.sh/research/copperbench/): a benchmark for language-model agents on verified hardware edits — real KiCad boards, electrical verification as the oracle and cost reported alongside pass rate; live leaderboard at https://copperbench.org/
 
 ## Optional
 

@@ -46,7 +46,6 @@
     "The SVG is built here, at build time, and shipped as markup — the same no-client-JS bargain the rest of the site makes.",
     "The detail those would surface is carried instead by the peak label, the axis ticks and the full PDF report linked at the foot of the page, and the SVG gets a title/desc pair so a screen reader is told the shape rather than shown an unlabelled graphic.",
     "* Headline number for the tile, already reduced (a sum, or a latest value).",
-    "A hardware design spreads one decision across a schematic, a bill of materials, a power budget and several documents, and nothing breaks when they fall out of sync.",
     "The unfurl gets it from og:image above; this is the same file as an absolute URL for the BlogPosting node, because a crawler reading the structured data does not look at the meta tags, and a post whose card and whose schema image disagree is a post with two different thumbnails depending on who is asking.",
     "it has no responsibilities, nothing to verify and no date, and a fabricated Role would sit one `posted` field away from emitting JobPosting markup for a job that does not exist.",
     "The owner/repo prefix is the same on every row, so it is noise in a table about one repo — strip it, and give the bare repo root a name of its own.",
@@ -59,6 +58,8 @@
     "It works on your KiCad files, in your repo, and nothing is done until the checks pass.",
     "**Footnote:** The draft layout is correct, not optimal, and says so itself.",
     "Copperhead is Apache-2.0, built on an open stack (KiCad, kicad-cli, OpenSpec), and everything it writes is plain markdown and JSON in your own repository.",
-    "This is a Docker action, so every run builds a Dockerfile from whatever the ref resolves to, and it runs with a token that can read traffic for the product repo and push branches here."
+    "This is a Docker action, so every run builds a Dockerfile from whatever the ref resolves to, and it runs with a token that can read traffic for the product repo and push branches here.",
+    "Each panel sits inside its own <li>, after its button, so Tab walks from a trigger straight into the open panel and on to the next trigger, and the pointer can travel from button to panel without leaving the item.",
+    "The drawer's copy of Sign in sat two taps deep, behind the burger and below every menu; a returning user is the one visitor who knows exactly where they are going, so it waits in the bar beside the burger instead, and the drawer drops its own."
   ]
 }

@@ -1,0 +1,393 @@
+---
+import { Image } from "astro:assets";
+import { links } from "../config";
+import moteus from "../assets/sectors/moteus-x1-3d.png";
+import evse from "../assets/sectors/openevse-plus-3d.png";
+import bms from "../assets/sectors/bms-c1-3d.png";
+import healthypi from "../assets/sectors/healthypi-move-3d.png";
+import hackrf from "../assets/sectors/hackrf-one-3d.png";
+import esp32 from "../assets/sectors/esp32-c3-devkit-lipo-3d.png";
+import hass from "../assets/sectors/hass-room-sensor-3d.png";
+import logger from "../assets/boards/stm32-data-logger-pcb.png";
+
+// "What will you build?": protoflow.ai's industries grid (their #build, .bg2),
+// four dark picture cards to a row with the title and a line of copy set over a
+// gradient at the foot of each.
+//
+// Theirs link to an industry page apiece. Ours open the app's guest chat with
+// a starter brief for the sector already written, the same #prompt= handoff
+// the hero's box makes (see Hero.astro). The fragment is built here, at build
+// time, so a card needs no script. The app sends a carried prompt as the
+// visitor's first message, so pressing a card starts a run on that brief.
+//
+// Their cards carry stock photographs. Ours carry the boards themselves: each
+// sector is pictured by a published open design from it, rendered with
+// kicad-cli 10 from the maker's own .kicad_pcb as Boards.astro's are
+//
+//   `pcb render --side top --rotate -38,0,-22 --zoom 1 --quality high
+//    --background transparent -w 1600 --height 1200`, then trimmed to the
+//    board (BMS C1 also cropped clear of a fab note printed off its edge).
+//
+// Six of the seven are the console's example boards, mirrored unchanged at
+// copperheadhq/example-boards; the room sensor is the copperheadhq fork of
+// Hass-Room-Sensor. Copperhead made none of them, which is why every card
+// names the maker and the hardware licence the maker states (taken from
+// example-boards' sources.json or the fork's LICENSE). A render of a design
+// is a derivative of it, so the OpenEVSE picture is CC-BY-SA-3.0 like its board.
+//
+// The last card is the visitor's own brief, pictured by a board that was made
+// with Copperhead: the data logger's copper plot from Boards.astro.
+const brief = (text: string) => `${links.newChat}#prompt=${encodeURIComponent(text)}`;
+
+const sectors = [
+  {
+    name: "Robotics",
+    blurb: "Joint drivers, FOC motor controllers and encoder boards.",
+    img: moteus,
+    alt: "3D render of the moteus x1 motor controller: six power MOSFETs across the top, CAN connectors and a yellow XT30 power input along the bottom.",
+    board: "moteus x1",
+    maker: "mjbots",
+    licence: "Apache-2.0",
+    prompt: "Design a 3-phase FOC motor driver for a robot joint: 24 V bus, 20 A peak, CAN FD and a magnetic encoder input",
+  },
+  {
+    name: "EV charging",
+    blurb: "Charge controllers with pilot signalling and fault sensing.",
+    img: evse,
+    alt: "3D render of the OpenEVSE Plus controller board, a six-layer board with its components on the top side.",
+    board: "OpenEVSE Plus v6.5.1",
+    maker: "OpenEVSE",
+    licence: "CC-BY-SA-3.0",
+    prompt: "Design a J1772 Level 2 EV charge controller with control pilot generation, relay drive and ground-fault detection",
+  },
+  {
+    name: "Energy storage",
+    blurb: "Battery management with cell balancing and protection.",
+    img: bms,
+    alt: "3D render of the Libre Solar BMS C1: a bank of eight MOSFETs beside the pack and battery terminals, with a row of balancing resistors down the right side.",
+    board: "BMS C1",
+    maker: "Libre Solar",
+    licence: "CERN-OHL-W-2.0",
+    prompt: "Design a 16S LiFePO4 battery management board with cell balancing, a MOSFET disconnect and CAN",
+  },
+  {
+    name: "Wearables",
+    blurb: "Biosignal front ends and low-power radios for the wrist.",
+    img: healthypi,
+    alt: "3D render of the HealthyPi Move main board, a round board sized for a watch case.",
+    board: "HealthyPi Move",
+    maker: "Protocentral",
+    licence: "CERN-OHL-P-2.0",
+    prompt: "Design an nRF5340 wrist wearable with an ECG and PPG front end and LiPo charging",
+  },
+  {
+    name: "Radio and SDR",
+    blurb: "Transceivers and software-defined radio front ends.",
+    img: hackrf,
+    alt: "3D render of the HackRF One software-defined radio board, with its RF section fenced off by a ground outline.",
+    board: "HackRF One",
+    maker: "Great Scott Gadgets",
+    licence: "CERN-OHL-P-2.0",
+    prompt: "Design a 2.4 GHz software-defined radio front end with an LNA, a mixer and a USB 2.0 interface",
+  },
+  {
+    name: "IoT",
+    blurb: "Wi-Fi and Bluetooth nodes that run from a LiPo cell.",
+    img: esp32,
+    alt: "3D render of the Olimex ESP32-C3-DevKit-Lipo: the ESP32-C3 module and its antenna at the top, a boxed header in the middle and USB-C at the bottom.",
+    board: "ESP32-C3-DevKit-Lipo",
+    maker: "Olimex",
+    licence: "CERN-OHL-S-2.0",
+    prompt: "Design an ESP32-C3 sensor node with LiPo charging over USB-C that sleeps between readings",
+  },
+  {
+    name: "Home automation",
+    blurb: "Room sensors that report to Home Assistant over Zigbee.",
+    img: hass,
+    alt: "3D render of the HASS Room Sensor: a sensor section on the left and a microcontroller module with USB-C on the right.",
+    board: "HASS Room Sensor",
+    maker: "electronics4fun",
+    licence: "MIT",
+    prompt: "Design a Home Assistant room sensor with presence, temperature and humidity over Zigbee",
+  },
+];
+---
+
+<section id="build" class="build" aria-labelledby="build-title">
+  <div class="wrap">
+    <div class="sx-head">
+      <h2 id="build-title" class="section-title">What will you build?</h2>
+      <p class="section-intro">
+        Every board starts as a plain-words brief. Pick a sector and Copperhead
+        takes it to gerbers.
+      </p>
+    </div>
+
+    <ul class="grid">
+      {
+        sectors.map((s) => (
+          <li>
+            <a href={brief(s.prompt)}>
+              <div class="shot">
+                <Image
+                  src={s.img}
+                  alt={s.alt}
+                  widths={[400, 640, 960]}
+                  sizes="(max-width: 639px) calc(100vw - 44px), (max-width: 1180px) calc(50vw - 40px), 310px"
+                  loading="lazy"
+                />
+                <span class="licence">{s.licence}</span>
+              </div>
+              <div class="body">
+                <h3>{s.name}</h3>
+                <p>{s.blurb}</p>
+                <span class="go">Start building<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                <p class="credit">{s.board} · {s.maker}</p>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a class="own" href={links.newChat}>
+          <div class="shot">
+            <Image
+              src={logger}
+              alt="Routed copper of the STM32 data logger, a board made with Copperhead: top-layer traces in copper and bottom-layer traces in blue."
+            widths={[400, 640, 960]}
+            sizes="(max-width: 639px) calc(100vw - 44px), (max-width: 1180px) calc(50vw - 40px), 310px"
+              loading="lazy"
+            />
+            <span class="licence">CERN-OHL-S-2.0</span>
+          </div>
+          <div class="body">
+            <h3>Your own board</h3>
+            <p>Anything else, described in your own words.</p>
+            <span class="go">Write your brief<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            <p class="credit">STM32 data logger · made with Copperhead</p>
+          </div>
+        </a>
+      </li>
+    </ul>
+
+    <p class="more">
+      The boards pictured are published open designs, rendered from their
+      makers' own KiCad files and credited on each card. Six of them are in the
+      console's <a href="https://github.com/copperheadhq/example-boards">example boards</a>,
+      ready to import and check.
+    </p>
+  </div>
+</section>
+
+<style>
+  /* The head is protoflow's .sx-head, shared from global.css. */
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  /* Every card is built the same way, so every card lines up with its row: a
+     picture box of one fixed height, then the title on the same line in
+     every card, a two-line blurb, and the call to action and the two-line
+     credit pinned to the foot. The grid stretches a row's cards to one
+     height, so the feet line up as well.
+
+     The card is dark in both themes, as protoflow's photo cards are: the
+     renders are lit for a dark ground. */
+  .grid a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+    background: radial-gradient(120% 60% at 50% 22%, #1b2030 0%, #0d1018 70%);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  /* A hairline ring inside the edge: on the dark theme's near-black page the
+     card's own ground is too close to the page to hold an edge alone. On
+     hover and focus it turns copper; the copper is the dark theme's, fixed,
+     because the card is dark in both. */
+  .grid a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+  }
+
+  .grid a:hover::before,
+  .grid a:focus-visible::before {
+    box-shadow: inset 0 0 0 1px #d08f39;
+  }
+
+  .grid a:focus-visible {
+    outline-offset: 3px;
+  }
+
+  /* The board sits whole in its box rather than cropped: a cut-off board
+     reads as a mistake where a cut-off photograph does not. */
+  .shot {
+    position: relative;
+    flex: none;
+    height: 210px;
+    overflow: hidden;
+  }
+
+  /* The board's hardware licence, on the picture of the board it covers, so
+     the credit under the copy keeps to one line. */
+  .licence {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 3px 7px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(6, 8, 12, 0.72);
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 22px 26px 8px;
+    box-sizing: border-box;
+    object-fit: contain;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .grid a:hover .shot img {
+    transform: scale(1.05);
+  }
+
+  /* The copper plot carries its own dark ground and fills its box, dimmed a
+     little so it sits back as far as the renders do. */
+  .own .shot {
+    background: #0e1013;
+  }
+
+  .own .shot img {
+    padding: 0;
+    object-fit: cover;
+    object-position: 50% 35%;
+    opacity: 0.7;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 14px 20px 18px;
+  }
+
+  .body h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  /* Two lines held open whatever the copy, so a short blurb does not pull
+     the call to action up out of line with its neighbours'. */
+  .body p {
+    margin: 6px 0 0;
+    min-height: 3em;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #e5a855;
+  }
+
+  .go svg {
+    transition: transform 0.25s ease;
+  }
+
+  .grid a:hover .go svg {
+    transform: translateX(4px);
+  }
+
+  .body .credit {
+    margin-top: 12px;
+    padding-top: 10px;
+    min-height: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .more {
+    margin: 20px 0 0;
+    max-width: 72ch;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+
+  .more a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--line-hi);
+  }
+
+  .more a:hover {
+    color: var(--copper);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shot img,
+    .go svg {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 1180px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .shot {
+      height: 240px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .shot {
+      height: 220px;
+    }
+  }
+</style>

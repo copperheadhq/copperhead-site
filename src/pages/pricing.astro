@@ -4,48 +4,13 @@ import Navbar from '../components/Navbar.astro';
 import PricingTiers from '../components/PricingTiers.astro';
 import PricingDetails from '../components/PricingDetails.astro';
 import Footer from '../components/Footer.astro';
+import Faq from '../components/Faq.astro';
+import { pricing, faqPage } from '../faq';
 
-// Pricing FAQ, surfaced as JSON-LD so the tiers can win a rich result. The
-// answers restate the pricing model's load-bearing promises (free forever,
-// no subsidised tokens, spend caps, no lock-in).
-const faqJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'Is Copperhead free?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Yes. The Copperhead CLI is Apache-2.0 and free forever. It runs the full agent locally on your own files with your own model key, and does every core operation without a paid plan.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'What do the paid plans add?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Hosting, collaboration, governance and compliance: the parts that are painful to run yourself. Cloud is $49 per user per month for hosted runs on private repos. Team adds org governance and a CI bot for a flat $199 per month. Enterprise is a custom flat annual license, self-hosted.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'How is model inference billed?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Either you bring your own model key and pay your own token cost, or you use managed inference metered at model cost plus 20%. Copperhead never subsidises tokens, and every seat and org can set a hard monthly spend cap.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'Is Copperhead free for open hardware?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Yes. Copperhead Cloud, with managed inference, is free for public repositories released under CERN-OHL-S or an OSHWA-certified license, within fair-use credit limits.',
-      },
-    },
-  ],
-};
+// Pricing FAQ: shown on the page and marked up as FAQPage from the same
+// strings in src/faq.ts. The answers restate the pricing model's load-bearing
+// promises (free forever, no subsidised tokens, spend caps, no lock-in).
+const faqJsonLd = faqPage(pricing);
 ---
 
 <Base
@@ -59,22 +24,23 @@ const faqJsonLd = {
   <main class="pricing-main">
     <PricingTiers page />
     <PricingDetails />
+    <Faq items={pricing} title="Pricing questions" />
   </main>
   <Footer />
 </Base>
 
 <style>
-  /* The global `section { padding-block: var(--pad-y) }` is 136px, which stacks
-     to ~272px of empty space between pricing sections. Tighten the rhythm to
-     this page only by shrinking --pad-y on its <main>; descendant sections
-     inherit the smaller value. */
+  /* The global `section { padding-block: var(--pad-y) }` would stack to over
+     200px of empty space between pricing sections. Tighten the rhythm to this
+     page only by shrinking --pad-y on its <main>, to about the home page's
+     78px gap between two sections; descendant sections inherit it. */
   .pricing-main {
-    --pad-y: 72px;
+    --pad-y: 44px;
   }
 
   @media (max-width: 720px) {
     .pricing-main {
-      --pad-y: 44px;
+      --pad-y: 32px;
     }
   }
 </style>

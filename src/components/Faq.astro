@@ -1,22 +1,32 @@
 ---
-import { groups } from '../faq';
+import { groups, type FaqItem } from '../faq';
 import { links } from '../config';
 
-// A short FAQ for the homepage. The full set lives at /blog/faq and both read
+// A short FAQ section. The full set lives at /blog/faq and every surface reads
 // from src/faq.ts, so an answer is only ever written once.
 //
-// Which questions: the first two from each group, flattened. Taking whole
-// groups would have given four questions about the basics and none about trust,
-// and the objections a reader has on a landing page are spread across all of
-// them rather than concentrated at the top of the list.
+// With no props it is the homepage's slice: the first two from each group,
+// flattened. Taking whole groups would have given four questions about the
+// basics and none about trust, and the objections a reader has on a landing
+// page are spread across all of them rather than concentrated at the top of
+// the list. The pricing page passes its own questions and title instead.
+interface Props {
+  items?: FaqItem[];
+  title?: string;
+}
+
 const PER_GROUP = 2;
-const items = groups.flatMap((g) => g.items.slice(0, PER_GROUP));
-const remaining = groups.reduce((n, g) => n + g.items.length, 0) - items.length;
+const total = groups.reduce((n, g) => n + g.items.length, 0);
+const { items = groups.flatMap((g) => g.items.slice(0, PER_GROUP)), title = 'FAQ' } =
+  Astro.props;
+// Only the homepage slice is a subset of /blog/faq; other lists link to all of it.
+const fromGroups = items.every((i) => groups.some((g) => g.items.includes(i)));
+const more = fromGroups ? `${total - items.length} more questions` : 'All questions';
 ---
 
 <section id="faq">
   <div class="wrap">
-    <h2 class="section-title">FAQ</h2>
+    <h2 class="section-title">{title}</h2>
 
     <div class="items">
       {
@@ -32,14 +42,14 @@ const remaining = groups.reduce((n, g) => n + g.items.length, 0) - items.length;
     </div>
 
     <p class="more">
-      <a href={links.faq}>{remaining} more questions</a>
+      <a href={links.faq}>{more}</a>
     </p>
   </div>
 </section>
 
 <style>
   .section-title {
-    margin-bottom: 2.5rem;
+    margin-bottom: 32px;
   }
 
   /* One column on a hairline-separated stack, the shape the full FAQ page uses,
@@ -58,9 +68,9 @@ const remaining = groups.reduce((n, g) => n + g.items.length, 0) - items.length;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    padding: 20px 0;
+    padding: 15px 0;
     font-family: var(--display);
-    font-size: 1.0625rem;
+    font-size: 1rem;
     font-weight: 500;
     letter-spacing: -0.015em;
     cursor: pointer;
@@ -90,30 +100,29 @@ const remaining = groups.reduce((n, g) => n + g.items.length, 0) - items.length;
   }
 
   .answer {
-    padding: 0 0 22px;
+    padding: 0 0 16px;
     max-width: 68ch;
   }
 
   .answer p {
     margin: 0;
     color: var(--text-dim);
-    font-size: 0.96rem;
-    line-height: 1.65;
+    font-size: 0.9rem;
+    line-height: 1.6;
   }
 
   .more {
-    margin: 2rem 0 0;
+    margin: 1.25rem 0 0;
     font-size: 0.9rem;
   }
 
   @media (max-width: 720px) {
     .section-title {
-      margin-bottom: 1.75rem;
+      margin-bottom: 24px;
     }
 
     summary {
-      padding: 16px 0;
-      font-size: 1rem;
+      padding: 14px 0;
     }
   }
 </style>
