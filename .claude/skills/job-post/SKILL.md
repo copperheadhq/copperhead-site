@@ -14,10 +14,14 @@ what a role page contains.
 
 - [src/careers.ts](../../../../src/careers.ts) is the `Role` interface, the array and the helpers.
   Read the interface first. Every field carries a comment saying what it is for.
-- [src/pages/careers/index.astro](../../../../src/pages/careers/index.astro) is the index: role
-  cards and the open application at the foot.
+- [src/pages/careers/index.astro](../../../../src/pages/careers/index.astro) is the index: a
+  board grouped by team (`discipline`) with team and search filters, and the open
+  application as its last row.
 - [src/pages/careers/[...slug].astro](../../../../src/pages/careers/%5B...slug%5D.astro) is one
-  page per role.
+  page per role, laid out like an ATS posting. Its sections run About Copperhead, About
+  the role, Responsibilities, the fit list, the optional list, Compensation, Logistics
+  and Apply. The headings live in `ROLE_HEADINGS` in careers.ts and the JSON-LD
+  description reads the same object, so change a heading there and nowhere else.
 
 Adding a role means adding one object to `roles`. The route, the card, the sitemap
 entry and the structured data all follow from it. Do not add a page by hand.
@@ -54,12 +58,12 @@ Most roles arrive as a LinkedIn or ATS post. Map it, do not paste it:
 
 | What you were given | Where it goes |
 | --- | --- |
-| The "About <company>" preamble | Nowhere. The index standfirst already does this, better. |
+| The "About <company>" preamble | Nowhere in the role. Every role page opens with the shared `aboutCopperhead` paragraphs in careers.ts, taken from the About page. |
 | The role paragraph | `context` |
-| "What you'll work on" | `work` |
-| "What we're looking for" | `fit` |
+| "What you'll work on", "Responsibilities" | `work` |
+| "What we're looking for", "You may be a good fit if" | `fit` |
 | "X experience is useful but not required", degree notes | `fitNote` |
-| "Nice to have" | `extra` |
+| "Nice to have", "Strong candidates may have" | `extra` |
 | "Why join" | Fold into `context` as prose. It is not a fifth bullet list. |
 | "To apply, send ..." | `applyNote` |
 | Salary band, stipend, equity | `pay`, and only if you were actually given one |
