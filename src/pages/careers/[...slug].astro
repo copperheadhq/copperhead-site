@@ -2,7 +2,6 @@
 import Base from "../../layouts/Base.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import RoleMeta from "../../components/RoleMeta.astro";
 import { site, links } from "../../config";
 import {
   openRoles,
@@ -11,6 +10,9 @@ import {
   applyLabel,
   isExternalApply,
   jobPostingJsonLd,
+  roleLogistics,
+  aboutCopperhead,
+  ROLE_HEADINGS as H,
   type Role,
 } from "../../careers";
 
@@ -47,44 +49,74 @@ const external = isExternalApply(role);
   <main id="top">
     <article>
       <div class="wrap">
-        <header>
-          <RoleMeta
-            accent
-            items={[
-              role.discipline,
-              role.location,
-              role.workplace,
-              role.commitment,
-            ]}
-          />
-          <h1>{role.title}</h1>
-          <p class="standfirst">{role.summary}</p>
+        <a class="back" href={links.careers}>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M10 4L6 8l4 4" />
+          </svg>
+          All roles
+        </a>
+
+        {/* Title and where the job is on the left, a way in on the right: the
+            shape of an ATS posting, because it is the shape a candidate arriving
+            from a job board already knows how to read. */}
+        <header class="head">
+          <div>
+            <h1>{role.title}</h1>
+            <p class="where">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 14.5s-4.5-4.2-4.5-7.8a4.5 4.5 0 0 1 9 0c0 3.6-4.5 7.8-4.5 7.8z" />
+                <circle cx="8" cy="6.7" r="1.6" />
+              </svg>
+              <span class="place">{role.location}</span>
+              <span>{role.workplace}</span>
+              <span>{role.commitment}</span>
+              <span>{role.discipline}</span>
+            </p>
+          </div>
+          {/* Down the page to the apply section rather than straight out to the
+              form. A role that names what an application must carry lists it
+              there, and a button up here would skip a candidate past the one
+              part of the page they are judged on reading. */}
+          <a class="btn btn-primary" href="#apply">Apply</a>
         </header>
 
-        <div class="context">
+        {/* The section order is the ATS one, and the headings are shared with
+            the JSON-LD description. See ROLE_HEADINGS in src/careers.ts. */}
+        <section>
+          <h2>{H.company}</h2>
+          {aboutCopperhead.map((para) => <p>{para}</p>)}
+        </section>
+
+        <section>
+          <h2>{H.role}</h2>
+          <p class="lead">{role.summary}</p>
           {role.context.map((para) => <p>{para}</p>)}
-        </div>
+        </section>
 
-        <h2>What you would own</h2>
-        <ul>
-          {role.work.map((w) => <li>{w}</li>)}
-        </ul>
+        <section>
+          <h2>{H.work}</h2>
+          <ul>
+            {role.work.map((w) => <li>{w}</li>)}
+          </ul>
+        </section>
 
-        <h2>{role.fitHeading ?? "What we look for"}</h2>
-        <ul>
-          {role.fit.map((f) => <li>{f}</li>)}
-        </ul>
-        {
-          /* Sits under the list it qualifies rather than at the foot of the
-             page: a requirement someone has already talked themselves out of is
-             not walked back by a line they reach two headings later. */
-          role.fitNote && <p class="aside after">{role.fitNote}</p>
-        }
+        <section>
+          <h2>{role.fitHeading ?? H.fit}</h2>
+          <ul>
+            {role.fit.map((f) => <li>{f}</li>)}
+          </ul>
+          {
+            /* Sits under the list it qualifies rather than at the foot of the
+               page: a requirement someone has already talked themselves out of
+               is not walked back by a line they reach two headings later. */
+            role.fitNote && <p class="aside after">{role.fitNote}</p>
+          }
+        </section>
 
         {
           role.extra.length > 0 && (
-            <>
-              <h2>Nice to have</h2>
+            <section>
+              <h2>{H.extra}</h2>
               {/* Genuinely optional, and said so: a list like this is otherwise
                   read as a second set of requirements, which is how a good
                   candidate talks themselves out of applying. */}
@@ -94,27 +126,36 @@ const external = isExternalApply(role);
                   <li>{e}</li>
                 ))}
               </ul>
-            </>
+            </section>
           )
         }
 
         {
           role.pay && (
-            <>
-              <h2>Pay</h2>
+            <section>
+              <h2>{H.pay}</h2>
               <p>{role.pay.text}</p>
-            </>
+            </section>
           )
         }
 
-        <div class="apply">
-          <a
-            class="btn btn-primary"
-            href={applyHref(role)}
-            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          >
-            {applyLabel(role)}
-          </a>
+        <section>
+          <h2>{H.logistics}</h2>
+          {/* Label and value on one line, the label in full ink and bold, the
+              way an ATS posting sets its logistics. A <dl> so the pairing is
+              in the markup and not only in the type. */}
+          <dl class="logistics">
+            {roleLogistics(role).map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section class="apply" id="apply">
+          <h2>{H.apply}</h2>
           {/* A role that asks for something specific replaces this line rather
               than being followed by it: two paragraphs of application advice is
               one more than anybody reads. */}
@@ -134,7 +175,14 @@ const external = isExternalApply(role);
               </ul>
             )
           }
-        </div>
+          <a
+            class="btn btn-primary"
+            href={applyHref(role)}
+            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            {applyLabel(role)}
+          </a>
+        </section>
 
         <footer class="end">
           <a href={links.careers}>All roles</a>
@@ -148,60 +196,149 @@ const external = isExternalApply(role);
 
 <style>
   article {
-    padding-block: 179px var(--pad-y);
+    padding-block: 140px var(--pad-y);
   }
 
-  /* Measure on the column rather than per element, so the lists line up with the
-     paragraphs instead of running wide. Same as the research article route. */
+  /* One column for the header and the body alike, so the apply button's right
+     edge and the text's right edge are the same line. */
   .wrap {
-    max-width: 760px;
+    max-width: 840px;
   }
 
-  /* The role page gives the fact row more air beneath it than a card does.
-     RoleMeta reads this; see the note there on why it is a custom property. */
-  header {
-    --role-meta-gap: 1.5rem;
+  /* The global rule gives every <section> a band's worth of padding. Here a
+     section is one heading and what sits under it, so the rhythm comes from the
+     heading's margin instead. */
+  section {
+    padding-block: 0;
   }
 
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.16s ease;
+  }
+
+  .back svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate 0.16s ease;
+  }
+
+  .back:hover {
+    color: var(--copper);
+  }
+
+  .back:hover svg {
+    translate: -2px 0;
+  }
+
+  .head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px 40px;
+    margin-top: 2rem;
+    padding-bottom: 2.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .head .btn {
+    flex: none;
+    min-width: 120px;
+    margin-top: 0.35rem;
+  }
 
   h1 {
-    font-size: clamp(2rem, 5vw, 3rem);
+    font-size: clamp(2rem, 4.5vw, 2.75rem);
     letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
-  .standfirst {
+  /* Location first and in full ink, with a pin, because it is the fact a
+     candidate checks before anything else. The rest trail it a step dimmer. */
+  .where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 24px;
+    margin: 0.9rem 0 0;
+    font-size: 0.95rem;
     color: var(--text-dim);
-    font-size: 1.12rem;
-    line-height: 1.55;
-    margin: 1.5rem 0 0;
-    max-width: 58ch;
+    /* Clips the separator dots that fall outside the left edge; see below. */
+    overflow: hidden;
   }
 
-  .context {
-    margin: 2.5rem 0 0;
-    padding-top: 2.5rem;
-    border-top: 1px solid var(--line);
-    font-size: 1.03rem;
-    line-height: 1.7;
+  .where svg {
+    width: 16px;
+    height: 16px;
+    margin-right: -16px;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
   }
 
-  .context p {
-    margin: 0;
+  .where .place {
+    color: var(--text);
   }
 
-  .context p + p {
-    margin-top: 1.25rem;
+  /* Drawn, not typed, so the line stays one string to a screen reader. Each
+     dot sits in the gap before its fact, and the line clips its own left edge,
+     so a fact that wraps to a new line loses its dot instead of leading with
+     one. */
+  .where span + span {
+    position: relative;
+  }
+
+  .where span + span::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -12px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.6;
+    translate: -50% -50%;
   }
 
   h2 {
-    margin: 3rem 0 1.25rem;
-    font-family: var(--mono);
-    font-size: 0.6875rem;
-    font-weight: 400;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--text-dim);
+    margin: 3rem 0 1.1rem;
+    font-size: 1.5rem;
+    letter-spacing: -0.025em;
+  }
+
+  section:first-of-type h2 {
+    margin-top: 2.5rem;
+  }
+
+  /* Paragraphs run too long to balance, which would rag every line. `pretty`
+     only stops the last line being a single word. */
+  p {
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  section > p {
+    margin: 0 0 1.1rem;
+    font-size: 1.03rem;
+  }
+
+  section > .lead {
+    font-size: 1.12rem;
+    line-height: 1.6;
   }
 
   ul {
@@ -210,57 +347,89 @@ const external = isExternalApply(role);
     list-style: none;
   }
 
-  /* Copper markers rather than bullets, at the same scale as the dot in the meta
-     row, so the two dotted things on the page agree with each other. */
+  /* Copper markers rather than bullets. Items sit close, the way a posting's
+     lists do: the line height already separates a wrapped item from the next,
+     so the gap between items only has to be a little larger than a line's.
+
+     Line length is kept by the copy, not by the CSS: every item in
+     src/careers.ts is written to fit one line on a desktop and two on a phone.
+     `pretty` only stops a single word being left alone on a last line. */
   li {
     position: relative;
     padding-left: 1.5rem;
-    margin-bottom: 0.85rem;
-    line-height: 1.7;
+    margin-bottom: 0.4rem;
+    line-height: 1.6;
+    text-wrap: pretty;
   }
 
   li::before {
     content: "";
     position: absolute;
     left: 0;
-    top: 0.72em;
+    top: 0.67em;
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: var(--copper);
   }
 
-  p {
-    line-height: 1.7;
-  }
-
   .aside {
-    margin: -0.5rem 0 1.25rem;
     max-width: 62ch;
     color: var(--text-dim);
     font-size: 0.95rem;
     line-height: 1.65;
   }
 
-  /* This one follows a list rather than a heading, so it needs the space back
-     that the negative top margin above takes away. */
-  .aside.after {
-    margin-top: 1.25rem;
-    margin-bottom: 0;
+  section > .aside {
+    margin: -0.25rem 0 1.25rem;
+    font-size: 0.95rem;
+  }
+
+  /* This one follows a list rather than a heading. */
+  section > .aside.after {
+    margin: 1.25rem 0 0;
+  }
+
+  .logistics {
+    margin: 0;
+    font-size: 1.03rem;
+    line-height: 1.7;
+  }
+
+  .logistics div + div {
+    margin-top: 0.35rem;
+  }
+
+  .logistics dt {
+    display: inline;
+    font-weight: 600;
+  }
+
+  .logistics dt::after {
+    content: ":";
+  }
+
+  .logistics dd {
+    display: inline;
+    margin: 0 0 0 0.4em;
   }
 
   .apply {
-    margin-top: 3rem;
+    margin-top: 3.5rem;
     padding: 32px;
     background: var(--panel);
     border: 1px solid var(--line);
   }
 
+  .apply h2 {
+    margin-top: 0;
+  }
+
   .apply .note {
-    margin: 1.25rem 0 0;
     max-width: 56ch;
+    margin: 0;
     color: var(--text-dim);
-    font-size: 0.95rem;
+    font-size: 0.98rem;
     line-height: 1.65;
   }
 
@@ -273,7 +442,7 @@ const external = isExternalApply(role);
   }
 
   .send li {
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.25rem;
     padding-left: 1.25rem;
     color: var(--text-dim);
     font-size: 0.95rem;
@@ -287,6 +456,10 @@ const external = isExternalApply(role);
     opacity: 0.75;
   }
 
+  .apply .btn {
+    margin-top: 1.75rem;
+  }
+
   .end {
     display: flex;
     gap: 28px;
@@ -297,17 +470,38 @@ const external = isExternalApply(role);
     font-size: 0.78rem;
   }
 
+  /* The apply button drops under the title and runs the column's width, the
+     way a posting reads on a phone. */
   @media (max-width: 720px) {
     article {
-      padding-block: 130px 72px;
+      padding-block: 110px 72px;
     }
 
-    .standfirst {
-      font-size: 1.02rem;
+    .head {
+      flex-direction: column;
+      align-items: stretch;
+      margin-top: 1.5rem;
+      padding-bottom: 1.75rem;
+    }
+
+    .head .btn {
+      margin-top: 0.25rem;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+    }
+
+    section > .lead {
+      font-size: 1.06rem;
     }
 
     .apply {
       padding: 24px;
+    }
+
+    .apply .btn {
+      display: flex;
     }
 
     .end {

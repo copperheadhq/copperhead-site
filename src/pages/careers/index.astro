@@ -9,6 +9,7 @@ import {
   applyHref,
   isExternalApply,
   jobPostingJsonLd,
+  type Role,
 } from "../../careers";
 
 // An ItemList of role URLs, not the postings themselves. Embedding the full
@@ -38,6 +39,34 @@ const jsonLd = {
       }
     : {}),
 };
+
+// The board is grouped by team, which is `discipline` on a role. Teams sort by
+// name so the order does not shift every time a role is added higher up the
+// data file. Roles inside a team keep the order the file gives them.
+const teams = [...new Set(openRoles.map((r) => r.discipline))].sort();
+const groups = teams.map((team) => ({
+  team,
+  roles: openRoles.filter((r) => r.discipline === team),
+}));
+
+// An office filter is only worth drawing when there is more than one office to
+// choose between. With every role in one city it would be a select with a
+// single real option, so it appears the day a second location is posted.
+const offices = [...new Set(openRoles.map((r) => r.location))].sort();
+
+const countLabel = (n: number) => `${n} open role${n === 1 ? "" : "s"}`;
+
+// Everything the search box matches against, lowercased once at build time so
+// the script below compares strings rather than walking the DOM per keystroke.
+const haystack = (r: Role) =>
+  [r.title, r.discipline, r.location, r.workplace, r.commitment]
+    .join(" ")
+    .toLowerCase();
+
+// Only the open application links out now: a role row's Apply goes to the
+// role page's apply panel.
+const external = () =>
+  isExternalApply() ? { target: "_blank", rel: "noopener noreferrer" } : {};
 ---
 
 <Base
@@ -51,89 +80,278 @@ const jsonLd = {
   <main id="top">
     <article>
       <div class="wrap">
-        <header>
+        <header class="top">
           <h1>Careers</h1>
+          {
+            openRoles.length > 0 && (
+              <>
+                {/* Rendered hidden and shown by the inline line straight after
+                    it, which runs while the page is still parsing. Without
+                    script the controls would sit there doing nothing, and a
+                    filter that does not filter is worse than no filter. Shown
+                    this way rather than from the module script below so the row
+                    is in place before first paint and nothing jumps. */}
+                <div class="filters" role="search" aria-label="Filter roles" hidden>
+                  <label class="field">
+                    <span class="vh">Team</span>
+                    <select data-filter="team">
+                      <option value="">All teams</option>
+                      {teams.map((t) => (
+                        <option value={t}>{t}</option>
+                      ))}
+                    </select>
+                    <svg class="chev" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4 6l4 4 4-4" />
+                    </svg>
+                  </label>
+                  {offices.length > 1 && (
+                    <label class="field">
+                      <span class="vh">Office</span>
+                      <select data-filter="office">
+                        <option value="">All offices</option>
+                        {offices.map((o) => (
+                          <option value={o}>{o}</option>
+                        ))}
+                      </select>
+                      <svg class="chev" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4" />
+                      </svg>
+                    </label>
+                  )}
+                  <label class="field search">
+                    <span class="vh">Search roles</span>
+                    <svg class="glass" viewBox="0 0 16 16" aria-hidden="true">
+                      <circle cx="7" cy="7" r="4.5" />
+                      <path d="M10.5 10.5L14 14" />
+                    </svg>
+                    <input
+                      type="search"
+                      data-filter="q"
+                      placeholder="Search roles"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </label>
+                </div>
+                <script is:inline>
+                  document.currentScript.previousElementSibling.hidden = false;
+                </script>
+              </>
+            )
+          }
         </header>
 
-        {
-          openRoles.length > 0 ? (
-            <>
-              <h2 class="head">Open roles</h2>
-              <ul class="roles">
-                {openRoles.map((r) => (
-                  <li>
-                    <a class="title" href={rolePath(r.slug)}>
-                      {r.title}
-                    </a>
-                    <span class="meta">
-                      <span class="accent">{r.discipline}</span>
-                      <span>{r.location}</span>
-                      <span>{r.workplace}</span>
-                      <span>{r.commitment}</span>
-                    </span>
-                    <a
-                      class="apply"
-                      href={applyHref(r)}
-                      {...(isExternalApply(r)
-                        ? { target: "_blank", rel: "noopener noreferrer" }
-                        : {})}
-                    >
-                      Apply
-                    </a>
-                  </li>
-                ))}
+        <div class="board">
+          {
+            openRoles.length > 0 ? (
+              <>
+              {/* For screen readers and heading navigation: team names sit in
+                  disclosure summaries, which expose as buttons, so they cannot
+                  carry heading semantics themselves. */}
+              <h2 class="vh">Open roles</h2>
+              {/* Column heads for the rows inside each team. Presentational:
+                  each row is a link with its own text, so a screen reader is
+                  better served by the row than by a header it cannot attach
+                  to anything. */}
+              <div class="cols" aria-hidden="true">
+                <span>Team</span>
+                <span>Role</span>
+                <span>Location</span>
+                <span>Type</span>
+              </div>
 
-                {/* The open application, as the last row rather than as a role.
-                    It is deliberately not an entry in `roles`: it has no
-                    responsibilities, nothing to verify and no date, and a
-                    fabricated Role would sit one `posted` field away from
-                    emitting JobPosting markup for a job that does not exist.
-                    Its title is not a link because there is no page behind it,
-                    and its tag carries no copper, so it reads as the end of the
-                    list rather than as one more opening. */}
-                <li class="open-application">
-                  <span class="title">Open application</span>
-                  <span class="meta">
-                    <span />
-                    <span>Bengaluru, India</span>
-                    <span>On-site</span>
-                    <span />
-                  </span>
-                  <a
-                    class="apply"
-                    href={applyHref()}
-                    {...(isExternalApply()
-                      ? { target: "_blank", rel: "noopener noreferrer" }
-                      : {})}
-                  >
-                    Apply
-                  </a>
-                </li>
-              </ul>
-            </>
-          ) : (
-            /* Not an error state. A team this size is closed to applications
-               most of the time, and saying so plainly is better than a page
-               that implies a pipeline it does not have. */
-            <p class="none">
-              There are no open roles right now.
-            </p>
-          )
-        }
+              {/* One disclosure per team. They start open: with a handful of
+                  roles, closing them would hide every title behind a click to
+                  save no space at all. The toggle is there for the day a team
+                  has enough openings to want folding away. */}
+              {groups.map((g) => (
+                <details class="team" open data-team={g.team}>
+                  <summary>
+                    <span class="team-name">{g.team}</span>
+                    <span class="count">{countLabel(g.roles.length)}</span>
+                    <svg class="toggle" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M2 8h12" />
+                      <path class="v" d="M8 2v12" />
+                    </svg>
+                  </summary>
+                  <ul class="roles">
+                    {g.roles.map((r) => (
+                      <li
+                        class="role"
+                        data-team={r.discipline}
+                        data-office={r.location}
+                        data-search={haystack(r)}
+                      >
+                        <a class="title" href={rolePath(r.slug)}>
+                          {r.title}
+                        </a>
+                        <span class="facts">
+                          <span class="loc">
+                            <span>{r.location}</span>
+                            <span>{r.workplace}</span>
+                          </span>
+                          <span class="type">{r.commitment}</span>
+                        </span>
+                        {/* To the role page's apply panel rather than out to
+                            the form. The panel lists what the form will ask
+                            for. The role page's own Apply stops there for the
+                            same reason. */}
+                        <a
+                          class="apply"
+                          href={`${rolePath(r.slug)}#apply`}
+                          aria-label={`Apply for ${r.title}`}
+                        >
+                          Apply
+                          <svg viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M3 8h10M9 4l4 4-4 4" />
+                          </svg>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
 
+              <p class="empty" hidden>No open roles match that search.</p>
+              {/* Always in the tree, so a screen reader announces each change.
+                  A live region that starts hidden is often not announced at
+                  all when it appears. */}
+              <p class="vh" role="status" data-status></p>
+              </>
+            ) : (
+              /* Not an error state. A team this size is closed to applications
+                 most of the time, and saying so plainly is better than a page
+                 that implies a pipeline it does not have. */
+              <p class="none">There are no open roles right now.</p>
+            )
+          }
+
+              {/* The open application, as the last row rather than as a role.
+                  It is deliberately not an entry in `roles`: it has no
+                  responsibilities, nothing to verify and no date, and a
+                  fabricated Role would sit one `posted` field away from
+                  emitting JobPosting markup for a job that does not exist. It
+                  stays visible under any filter and with no roles open at all,
+                  because it is where somebody who found nothing should go next. */}
+              <div class="open-application">
+                <span class="team-name">Open application</span>
+                <span class="loc">
+                  <span>Bengaluru, India</span>
+                  <span>On-site</span>
+                </span>
+                <a
+                  class="apply"
+                  href={applyHref()}
+                  aria-label="Apply with an open application"
+                  {...external()}
+                >
+                  Apply
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
+                </a>
+              </div>
+        </div>
       </div>
     </article>
   </main>
   <Footer />
 </Base>
 
+<script>
+  /* Team, office and free-text filters over the role rows.
+
+     Everything is on the page already, so filtering hides rows rather than
+     fetching anything. A team with nothing left drops out whole, its count
+     follows what is still showing and any filter opens the teams it leaves, so
+     a folded team cannot hide the one result. Every word typed has to
+     match somewhere in the row, in any order. */
+  const root = document.querySelector<HTMLElement>(".filters");
+  const groups = [
+    ...document.querySelectorAll<HTMLDetailsElement>(".board .team"),
+  ];
+  const empty = document.querySelector<HTMLElement>(".board .empty");
+  const status = document.querySelector<HTMLElement>("[data-status]");
+
+  if (root) {
+    const team = root.querySelector<HTMLSelectElement>('[data-filter="team"]');
+    const office = root.querySelector<HTMLSelectElement>(
+      '[data-filter="office"]',
+    );
+    const query = root.querySelector<HTMLInputElement>('[data-filter="q"]');
+
+    const run = () => {
+      const t = team?.value ?? "";
+      const o = office?.value ?? "";
+      const words = (query?.value ?? "")
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean);
+      let total = 0;
+
+      for (const g of groups) {
+        let shown = 0;
+        for (const row of g.querySelectorAll<HTMLElement>(".role")) {
+          const hay = row.dataset.search ?? "";
+          const match =
+            (!t || row.dataset.team === t) &&
+            (!o || row.dataset.office === o) &&
+            words.every((w) => hay.includes(w));
+          row.hidden = !match;
+          if (match) shown++;
+        }
+        g.hidden = shown === 0;
+        if (shown && (words.length || t || o)) g.open = true;
+        const count = g.querySelector(".count");
+        if (count)
+          count.textContent = `${shown} open role${shown === 1 ? "" : "s"}`;
+        total += shown;
+      }
+
+      if (empty) empty.hidden = total > 0;
+      const filtered = Boolean(t || o || words.length);
+      if (status)
+        status.textContent = !filtered
+          ? ""
+          : total
+            ? `${total} open role${total === 1 ? "" : "s"} shown`
+            : "No open roles match that search.";
+    };
+
+    root.addEventListener("input", run);
+    root.addEventListener("change", run);
+    /* A browser restoring the page from history can put the old values back in
+       the fields, so the rows are brought into line with them on arrival. */
+    window.addEventListener("pageshow", run);
+    run();
+  }
+</script>
+
 <style>
   article {
     padding-block: 130px 96px;
   }
 
-  header {
-    max-width: 62ch;
+  .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Title on the left, filters on the right, on one line while there is room
+     for both. The filters wrap under the title before they get cramped. */
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
   }
 
   h1 {
@@ -141,98 +359,352 @@ const jsonLd = {
     letter-spacing: -0.045em;
   }
 
-  /* Tracked mono label over each list. */
-  .head {
-    margin: 3rem 0 0;
+  .filters {
+    display: flex;
+    gap: 12px;
+    flex: 1 1 560px;
+    max-width: 780px;
+  }
+
+  .filters[hidden] {
+    display: none;
+  }
+
+  .field {
+    position: relative;
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* Square and outlined, like the site's buttons: a field is a box with a
+     border, never a pill. */
+  .field select,
+  .field input {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    padding: 0 40px 0 14px;
+    font-family: var(--sans);
+    font-size: 0.90625rem;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.16s ease;
+  }
+
+  .field input {
+    padding: 0 14px 0 38px;
+  }
+
+  .field input::placeholder {
+    color: var(--text-dim);
+    opacity: 1;
+  }
+
+  .field select:hover,
+  .field input:hover {
+    border-color: var(--line-hi);
+  }
+
+  /* The global ring is scoped to links, buttons and tabindex, so form controls
+     take the same ring here. Inset, because the fields sit edge to edge with
+     the column and an outset ring would be clipped by nothing but look it. */
+  .field select:focus-visible,
+  .field input:focus-visible {
+    outline: 2px solid var(--copper);
+    outline-offset: -1px;
+  }
+
+  .chev,
+  .glass {
+    position: absolute;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    translate: 0 -50%;
+    fill: none;
+    stroke: var(--text-dim);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .chev {
+    right: 14px;
+  }
+
+  .glass {
+    left: 13px;
+  }
+
+  /* Columns: team, role, location, type and the apply button. Declared once on
+     the board so the column heads, every role row and the open application all
+     read the same tracks and line up without being told to. */
+  /* The last track is a fixed width, not max-content. The column heads have
+     nothing in that column, so a content-sized track resolved to 0px there and
+     to the button's width in every row, and each grid then shared out a
+     different amount of space: the heads drifted up to 76px right of their
+     columns. */
+  .board {
+    --apply-w: 6rem;
+    --cols: minmax(0, 3fr) minmax(0, 4.2fr) minmax(0, 2.4fr) minmax(0, 1.4fr)
+      var(--apply-w);
+    --gap: 24px;
+    margin-top: 3.5rem;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: var(--cols);
+    column-gap: var(--gap);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--hairline);
     font-family: var(--mono);
     font-size: 0.6875rem;
-    font-weight: 400;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-dim);
   }
 
-  /* The first one follows the page heading rather than another block, and
-     wants the wider gap above it. */
-  header + .head {
-    margin-top: 3rem;
-  }
-
-  /* A table, drawn as a subgrid so the columns line up across rows without
-     giving up a real element per row. Each row is title, four mono facts and
-     the apply link; the ul owns the column tracks and every li spans them. */
-  .roles {
-    list-style: none;
-    margin: 1.25rem 0 0;
-    padding: 0;
-    display: grid;
-    /* The title takes whatever the facts leave, and never less than a floor
-       that keeps a long one to two lines. `start` stops the auto tracks
-       stretching into the free space the fr track is meant to take. */
-    grid-template-columns: minmax(20ch, 1fr) repeat(4, max-content) max-content;
-    justify-content: start;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .roles li {
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-column: 1 / -1;
-    align-items: baseline;
-    column-gap: 22px;
-    padding: 14px 0;
+  .team {
     border-bottom: 1px solid var(--hairline);
   }
 
-  /* The four facts sit in the row's own columns on wide screens and collapse
-     to one wrapped line beneath the title on narrow ones. */
-  .roles .meta {
-    display: contents;
+  .team[hidden],
+  .role[hidden],
+  .empty[hidden] {
+    display: none;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:focus-visible {
+    outline: 2px solid var(--copper);
+    outline-offset: 3px;
+  }
+
+  .team-name {
+    margin-right: auto;
+    font-family: var(--display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    transition: color 0.16s ease;
+  }
+
+  summary:hover .team-name {
+    color: var(--copper);
+  }
+
+  .count {
     font-family: var(--mono);
     font-size: 0.72rem;
     letter-spacing: 0.06em;
     color: var(--text-dim);
-  }
-
-  .roles .meta span {
     white-space: nowrap;
   }
 
-  .roles .accent {
-    color: var(--copper);
+  /* Plus while folded, minus while open: the vertical stroke collapses. */
+  .toggle {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
   }
 
-  .roles .title {
-    font-size: 1.05rem;
+  .toggle .v {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.2s ease;
+  }
+
+  .team[open] .toggle .v {
+    transform: scaleY(0);
+  }
+
+  /* Role rows start in the second column, under the Role head, so the team
+     name above reads as the label for the whole block. Each row is a subgrid of
+     the board's tracks, and its rule runs from the Role column to the end
+     rather than across the team column. */
+  .roles {
+    display: grid;
+    grid-template-columns: var(--cols);
+    column-gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .role {
+    position: relative;
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  /* A title that wraps splits evenly rather than leaving one word under a
+     full line. */
+  .role .title {
+    font-size: 1rem;
     font-weight: 500;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    text-wrap: balance;
+    color: var(--text);
     text-decoration: none;
-    color: inherit;
+    transition: color 0.16s ease;
   }
 
-  a.title:hover {
+  /* The whole row opens the role page. The apply button sits above the
+     stretched link so it still goes where it says. */
+  .role .title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .role:hover .title {
     color: var(--copper);
   }
 
-  .roles .apply {
-    justify-self: end;
+  .facts {
+    display: contents;
+  }
+
+  .loc,
+  .type {
     font-family: var(--mono);
-    font-size: 0.75rem;
-    color: var(--copper);
-    text-decoration: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    color: var(--text-dim);
+  }
+
+  /* Place and workplace are two pieces with a drawn dot between them. Typed
+     as one string, a narrow column broke "On-site" at its hyphen.
+     The dot sits in the gap and the cell clips its own left edge, so when the
+     two pieces stack the dot is cut off rather than leading the second line.
+     The type gets the same dot on narrow screens, below. */
+  .loc {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 16px;
+    overflow: hidden;
+  }
+
+  /* The workplace is one unbreakable word. The place may wrap at its spaces, so
+     a long one fits a narrow column instead of being clipped by the cell. */
+  .loc > span + span {
     white-space: nowrap;
   }
 
-  .roles .apply::after {
-    content: " ↗";
+  .loc > span + span {
+    position: relative;
   }
 
-  .roles .apply:hover {
-    color: var(--copper-hi);
+  .loc > span + span::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -8px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.6;
+    translate: -50% -50%;
   }
 
-  .open-application .title {
+  .apply {
+    position: relative;
+    z-index: 1;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px 0 14px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    transition: border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .apply svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate 0.16s ease;
+  }
+
+  .apply:hover {
+    color: var(--copper);
+    border-color: var(--copper);
+  }
+
+  .apply:hover svg {
+    translate: 2px 0;
+  }
+
+  .empty {
+    margin: 0;
+    padding: 24px 0;
     color: var(--text-dim);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  /* Laid on the same tracks as a role row, with its name in the team column,
+     so it reads as the list's last line rather than as one more opening. */
+  .open-application {
+    display: grid;
+    grid-template-columns: var(--cols);
+    column-gap: var(--gap);
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .open-application .team-name {
+    margin: 0;
+    color: var(--text-dim);
+  }
+
+  .open-application .loc {
+    grid-column: 3;
+  }
+
+  .open-application .apply {
+    grid-column: 5;
   }
 
   .none {
@@ -242,42 +714,112 @@ const jsonLd = {
     line-height: 1.65;
   }
 
-  /* Six columns stop fitting well before the phone breakpoint, so the rows
-     stack here: title and apply on the first line, the facts on the second. */
+  /* Five columns stop fitting well before the phone breakpoint, so the board
+     drops its column heads and every row stacks: name and apply on the first
+     line, the facts beneath. The filters stack full width under the title. */
   @media (max-width: 860px) {
-    .roles {
-      grid-template-columns: minmax(0, 1fr) max-content;
+    .top {
+      flex-direction: column;
+      align-items: stretch;
     }
 
-    .roles li {
-      row-gap: 6px;
+    .filters {
+      flex: none;
+      flex-direction: column;
+      max-width: none;
     }
 
-    .roles .apply {
-      grid-row: 1;
+    .field {
+      flex: none;
+    }
+
+    .cols {
+      display: none;
+    }
+
+    .board {
+      margin-top: 2.5rem;
+      border-top: 1px solid var(--hairline);
+    }
+
+    summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 4px;
+      padding: 18px 0;
+    }
+
+    .toggle {
+      grid-row: 1 / span 2;
       grid-column: 2;
     }
 
-    .roles .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 14px;
-      grid-row: 2;
-      grid-column: 1 / -1;
+    .roles {
+      display: block;
     }
 
-    .roles .meta span:empty {
-      display: none;
+    .role,
+    .open-application {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 16px;
+      row-gap: 4px;
+      padding: 12px 0;
+    }
+
+    .role .title,
+    .open-application .team-name {
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    /* The same clipped dot as inside .loc, now between the location and the
+       type, which share a line here instead of sitting in columns. */
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 16px;
+      overflow: hidden;
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    .type {
+      position: relative;
+    }
+
+    .type::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: -8px;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.6;
+      translate: -50% -50%;
+    }
+
+    .open-application .loc {
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    .apply,
+    .open-application .apply {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+    }
+
+    .open-application {
+      padding: 16px 0;
     }
   }
 
   @media (max-width: 720px) {
     article {
       padding-block: 100px 64px;
-    }
-
-    .roles li {
-      padding: 12px 0;
     }
   }
 </style>
