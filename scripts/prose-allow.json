@@ -37,7 +37,7 @@
     "a degree in computer science, engineering or a related field is welcome, and evidence that you have built and trained these systems counts for just as much.",
     "A degree in computer science, engineering or a related field is welcome, and equivalent practical experience counts for just as much.",
     "* has, the navbar, the index, the sitemap and llms.txt, and emits no",
-    "Marks are the official brand paths — simple-icons (CC0) except Sarvam's, which simple-icons has none of and which comes from Sarvam's own SVG — drawn in currentColor so the whole row is one ink and reads as a set instead of nine competing brand palettes — the standard treatment for a partner strip, and the only one that survives this site's light and dark themes.",
+    "Marks are the official brand paths — simple-icons (CC0) except Sarvam's, which simple-icons has none of and which comes from Sarvam's own SVG — drawn in currentColor so the whole row is one ink and reads as a set instead of ten competing brand palettes — the standard treatment for a partner strip, and the only one that survives this site's light and dark themes.",
     "It is a band, not a section, and the page it sits in knows better than it does how much air belongs above and below — the hero has a fold to fit it into.",
     "It is also by far the longest path in the set, at roughly four times the AWS wordmark, and the template repeats every mark fourteen times.",
     "compression collapses the repeat almost entirely, so what is left is the price of the path once, and hoisting the marks into a <symbol> to dedupe them by hand would buy back almost nothing on the wire.",
