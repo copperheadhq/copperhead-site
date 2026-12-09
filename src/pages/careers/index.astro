@@ -63,8 +63,10 @@ const haystack = (r: Role) =>
     .join(" ")
     .toLowerCase();
 
-const external = (r?: Role) =>
-  isExternalApply(r) ? { target: "_blank", rel: "noopener noreferrer" } : {};
+// Only the open application links out now: a role row's Apply goes to the
+// role page's apply panel.
+const external = () =>
+  isExternalApply() ? { target: "_blank", rel: "noopener noreferrer" } : {};
 ---
 
 <Base
@@ -139,9 +141,14 @@ const external = (r?: Role) =>
           }
         </header>
 
-        {
-          openRoles.length > 0 ? (
-            <div class="board">
+        <div class="board">
+          {
+            openRoles.length > 0 ? (
+              <>
+              {/* For screen readers and heading navigation: team names sit in
+                  disclosure summaries, which expose as buttons, so they cannot
+                  carry heading semantics themselves. */}
+              <h2 class="vh">Open roles</h2>
               {/* Column heads for the rows inside each team. Presentational:
                   each row is a link with its own text, so a screen reader is
                   better served by the row than by a header it cannot attach
@@ -185,11 +192,14 @@ const external = (r?: Role) =>
                           </span>
                           <span class="type">{r.commitment}</span>
                         </span>
+                        {/* To the role page's apply panel rather than out to
+                            the form. The panel lists what the form will ask
+                            for. The role page's own Apply stops there for the
+                            same reason. */}
                         <a
                           class="apply"
-                          href={applyHref(r)}
+                          href={`${rolePath(r.slug)}#apply`}
                           aria-label={`Apply for ${r.title}`}
-                          {...external(r)}
                         >
                           Apply
                           <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -202,17 +212,27 @@ const external = (r?: Role) =>
                 </details>
               ))}
 
-              <p class="empty" role="status" hidden>
-                No open roles match that search.
-              </p>
+              <p class="empty" hidden>No open roles match that search.</p>
+              {/* Always in the tree, so a screen reader announces each change.
+                  A live region that starts hidden is often not announced at
+                  all when it appears. */}
+              <p class="vh" role="status" data-status></p>
+              </>
+            ) : (
+              /* Not an error state. A team this size is closed to applications
+                 most of the time, and saying so plainly is better than a page
+                 that implies a pipeline it does not have. */
+              <p class="none">There are no open roles right now.</p>
+            )
+          }
 
               {/* The open application, as the last row rather than as a role.
                   It is deliberately not an entry in `roles`: it has no
                   responsibilities, nothing to verify and no date, and a
                   fabricated Role would sit one `posted` field away from
                   emitting JobPosting markup for a job that does not exist. It
-                  stays visible under any filter, because it is where somebody
-                  whose search came up empty should go next. */}
+                  stays visible under any filter and with no roles open at all,
+                  because it is where somebody who found nothing should go next. */}
               <div class="open-application">
                 <span class="team-name">Open application</span>
                 <span class="loc">
@@ -222,7 +242,7 @@ const external = (r?: Role) =>
                 <a
                   class="apply"
                   href={applyHref()}
-                  aria-label="Send an open application"
+                  aria-label="Apply with an open application"
                   {...external()}
                 >
                   Apply
@@ -231,14 +251,7 @@ const external = (r?: Role) =>
                   </svg>
                 </a>
               </div>
-            </div>
-          ) : (
-            /* Not an error state. A team this size is closed to applications
-               most of the time, and saying so plainly is better than a page
-               that implies a pipeline it does not have. */
-            <p class="none">There are no open roles right now.</p>
-          )
-        }
+        </div>
       </div>
     </article>
   </main>
@@ -250,14 +263,15 @@ const external = (r?: Role) =>
 
      Everything is on the page already, so filtering hides rows rather than
      fetching anything. A team with nothing left drops out whole, its count
-     follows what is still showing and a search opens any team it finds a match
-     in, so a folded team cannot hide the one result. Every word typed has to
+     follows what is still showing and any filter opens the teams it leaves, so
+     a folded team cannot hide the one result. Every word typed has to
      match somewhere in the row, in any order. */
   const root = document.querySelector<HTMLElement>(".filters");
   const groups = [
     ...document.querySelectorAll<HTMLDetailsElement>(".board .team"),
   ];
   const empty = document.querySelector<HTMLElement>(".board .empty");
+  const status = document.querySelector<HTMLElement>("[data-status]");
 
   if (root) {
     const team = root.querySelector<HTMLSelectElement>('[data-filter="team"]');
@@ -287,7 +301,7 @@ const external = (r?: Role) =>
           if (match) shown++;
         }
         g.hidden = shown === 0;
-        if (shown && words.length) g.open = true;
+        if (shown && (words.length || t || o)) g.open = true;
         const count = g.querySelector(".count");
         if (count)
           count.textContent = `${shown} open role${shown === 1 ? "" : "s"}`;
@@ -295,6 +309,13 @@ const external = (r?: Role) =>
       }
 
       if (empty) empty.hidden = total > 0;
+      const filtered = Boolean(t || o || words.length);
+      if (status)
+        status.textContent = !filtered
+          ? ""
+          : total
+            ? `${total} open role${total === 1 ? "" : "s"} shown`
+            : "No open roles match that search.";
     };
 
     root.addEventListener("input", run);
@@ -424,9 +445,15 @@ const external = (r?: Role) =>
   /* Columns: team, role, location, type and the apply button. Declared once on
      the board so the column heads, every role row and the open application all
      read the same tracks and line up without being told to. */
+  /* The last track is a fixed width, not max-content. The column heads have
+     nothing in that column, so a content-sized track resolved to 0px there and
+     to the button's width in every row, and each grid then shared out a
+     different amount of space: the heads drifted up to 76px right of their
+     columns. */
   .board {
+    --apply-w: 6rem;
     --cols: minmax(0, 3fr) minmax(0, 4.2fr) minmax(0, 2.4fr) minmax(0, 1.4fr)
-      max-content;
+      var(--apply-w);
     --gap: 24px;
     margin-top: 3.5rem;
   }
@@ -575,8 +602,8 @@ const external = (r?: Role) =>
     color: var(--text-dim);
   }
 
-  /* Place and workplace are two unbreakable pieces with a drawn dot between
-     them. Typed as one string, a narrow column broke "On-site" at its hyphen.
+  /* Place and workplace are two pieces with a drawn dot between them. Typed
+     as one string, a narrow column broke "On-site" at its hyphen.
      The dot sits in the gap and the cell clips its own left edge, so when the
      two pieces stack the dot is cut off rather than leading the second line.
      The type gets the same dot on narrow screens, below. */
@@ -587,7 +614,9 @@ const external = (r?: Role) =>
     overflow: hidden;
   }
 
-  .loc > span {
+  /* The workplace is one unbreakable word. The place may wrap at its spaces, so
+     a long one fits a narrow column instead of being clipped by the cell. */
+  .loc > span + span {
     white-space: nowrap;
   }
 

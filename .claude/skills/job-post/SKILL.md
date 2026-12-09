@@ -9,7 +9,7 @@ description: Add, edit or close a role on this site's careers section, in the ho
 
 Everything is one array in [src/careers.ts](../../../../src/careers.ts). There is no content
 collection for roles and there should not be: every field lands in a fixed slot on the
-card and on the role page, so two roles cannot end up making different promises about
+board and on the role page, so two roles cannot end up making different promises about
 what a role page contains.
 
 - [src/careers.ts](../../../../src/careers.ts) is the `Role` interface, the array and the helpers.
@@ -23,7 +23,7 @@ what a role page contains.
   and Apply. The headings live in `ROLE_HEADINGS` in careers.ts and the JSON-LD
   description reads the same object, so change a heading there and nowhere else.
 
-Adding a role means adding one object to `roles`. The route, the card, the sitemap
+Adding a role means adding one object to `roles`. The route, the board row, the sitemap
 entry and the structured data all follow from it. Do not add a page by hand.
 
 `slug` is what a candidate bookmarks and what a recruiter pastes into Slack. Set it
@@ -87,8 +87,8 @@ verify`. The check is a heuristic, not a grammarian.
 
 Beyond that:
 
-- `summary` is one sentence and it is doing two jobs, the card blurb and the page's
-  meta description. Write it as the sentence you would say to a candidate who asked
+- `summary` is one sentence and it is doing two jobs, the lead under About the role
+  and the page's meta description. Write it as the sentence you would say to a candidate who asked
   what the job is. Not the title again in longer words.
 - `context` is prose, two to five sentences, and it says why the role exists rather
   than what the company does. It is the only part of the page a good candidate reads
@@ -180,6 +180,6 @@ moves in dark mode alone, passes this gate. Run `npm run shots -- --audit --all`
 if a listing is unusually long.
 
 Then read the built page. Two things worth checking with your eyes rather than a
-grep: that the meta row reads correctly for the workplace you set, and that no
+grep: that the line under the title reads correctly for the workplace you set, and that no
 `TODO(careers)` string is rendering on a live page. `pay` is the one field whose
 placeholder would print in front of a candidate.

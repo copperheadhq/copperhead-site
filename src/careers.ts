@@ -5,7 +5,7 @@ import { links, careersApply, site } from './config';
  *
  * Roles are a data file rather than a fourth content collection because a
  * listing is a record, not an essay. Every field below lands in a fixed slot on
- * both the index card and the role page, so two roles cannot quietly disagree
+ * both the careers board and the role page, so two roles cannot quietly disagree
  * about what a role page contains — which is exactly what a markdown body would
  * allow. The blog and research collections exist for prose; this does not need
  * one.
@@ -46,7 +46,7 @@ const EMPLOYMENT_TYPE = {
  * incomplete rather than wrong, and is the right way round of the two.
  */
 export interface RolePay {
-  /** The sentence under the Pay heading. Required whenever pay is stated. */
+  /** The sentence under the Compensation heading. Required whenever pay is stated. */
   text: string;
   /** ISO 4217, e.g. 'INR'. Emits `baseSalary` together with `unit` and a bound. */
   currency?: string;
@@ -60,13 +60,13 @@ interface RoleBase {
   /** URL segment. Stable once posted: it is what a candidate bookmarks. */
   slug: string;
   title: string;
-  /** Short mono tag on the card, e.g. 'Engineering'. One word where possible. */
+  /** The team the board groups the role under, e.g. 'Engineering'. One word where possible. */
   discipline: string;
-  /** Display string for the meta row, e.g. 'Bengaluru, India'. */
+  /** Display string for the board's Location column and the role page's pin line, e.g. 'Bengaluru, India'. */
   location: string;
   /** Matched against EMPLOYMENT_TYPE for the schema, so it is typed against it. */
   commitment: keyof typeof EMPLOYMENT_TYPE;
-  /** One sentence. Shown on the card and used as the role page's meta description. */
+  /** One sentence. The lead under About the role, and the role page's meta description. */
   summary: string;
   /**
    * Why the role exists, in the team's own words rather than a requirements
@@ -194,9 +194,10 @@ export const roles: Role[] = [
     fitHeading: 'Hard requirements',
     fit: [
       'You derive, implement and debug the ML you use, not just call it.',
-      'You have trained, fine-tuned and modified transformer models.',
+      'You have trained and fine-tuned transformer models.',
+      'You understand their internals well enough to change them.',
       'You have implemented RL yourself for constrained or combinatorial problems.',
-      'You have designed custom encoders for structured or graph-shaped data.',
+      'You have designed custom architectures for structured or graph-shaped data.',
       'You read AI research, spot benchmark artefacts and implement papers.',
       'You have built evals, benchmarks and metrics for output that must be correct.',
       'Strong Python, plus production TypeScript, Go, Rust or similar.',
@@ -312,7 +313,7 @@ export const roles: Role[] = [
       'Advanced, production-level KiCad experience.',
       'You have personally designed a Raspberry Pi CM4 or CM5 carrier board.',
       'You can share evidence of that work, with confidential details removed.',
-      'You have taken multilayer boards from spec through assembly and bring-up.',
+      'You have taken multilayer boards from requirements through to bring-up.',
       'Strong high-speed digital design, signal and power integrity.',
       'Experience with controlled impedance, differential pairs and length matching.',
       'Hands-on with MIPI CSI/DSI, USB, PCIe, Ethernet and microSD interfaces.',
@@ -375,7 +376,8 @@ export const roles: Role[] = [
       'Work with PCIe, USB, DDR, MIPI CSI/DSI, Ethernet and other high-speed buses.',
       'Design RF sections: matching networks, filters, antennas and front ends.',
       'Design mixed-signal systems: ADCs, DACs, sensors and precision front ends.',
-      'Design power architectures: regulators, sequencing, protection and batteries.',
+      'Design power architectures: regulators, sequencing and protection.',
+      'Design battery systems and high-current power distribution.',
       'Run circuit simulation and SI, PI and RF/EM analysis as needed.',
       'Conduct schematic, layout, ERC, DRC, DFM, DFT and design reviews.',
       'Prepare BOMs, fabrication files, assembly files and documentation.',
@@ -393,7 +395,7 @@ export const roles: Role[] = [
     fit: [
       'Five or more years of professional electronics, PCB or hardware work.',
       'Advanced, production-level KiCad experience.',
-      'You have taken multilayer boards from spec through bring-up and validation.',
+      'You have taken complex multilayer boards from requirements to validation.',
       'A strong foundation in analog, digital and mixed-signal circuit design.',
       'Strong high-speed digital design, signal and power integrity.',
       'Experience with controlled impedance, differential pairs and length matching.',
@@ -435,8 +437,8 @@ export const roles: Role[] = [
       'The form asks for all of this, so have it to hand before you start. An application without KiCad samples cannot be assessed.',
     applySend: [
       'A short introduction',
-      'The most complex board you personally designed and brought up',
-      'Native KiCad screenshots or samples, confidential parts removed',
+      'Your most complex multilayer board, personally designed and brought up',
+      'Native KiCad screenshots or samples, confidential details removed',
       'Layer count, stack-up, interfaces and your exact contribution',
       'Your bring-up and validation work, and what went wrong first',
       'One design rule you follow routinely, and when it does not apply',
@@ -482,7 +484,7 @@ export const roles: Role[] = [
       'You have built AI products, agents, model integrations or orchestration.',
       'You know LLM tool calling, structured output, context and multi-step runs.',
       'Experience with APIs, databases, workers, queues or job systems.',
-      'Failure handling: retries, idempotency, timeouts, checkpoints and resumption.',
+      'Familiarity with retries, idempotency, timeouts, checkpoints and resumption.',
       'You have run isolated or heavy workloads on containers and cloud infrastructure.',
       'You write clean, tested and maintainable production code.',
       'A strong grasp of system design, performance, security and observability.',
@@ -530,7 +532,6 @@ export const roles: Role[] = [
   },
 ];
 
-/** Canonical path for a role page. */
 /**
  * Section headings for a role, in the order the page sets them.
  *
@@ -548,7 +549,10 @@ export const ROLE_HEADINGS = {
   company: 'About Copperhead',
   role: 'About the role',
   work: 'Responsibilities',
-  fit: 'You may be a good fit if you have:',
+  // Neutral on purpose. The fit items mix full sentences ('You have built...')
+  // with noun phrases ('Strong foundations in...'), and only a heading that
+  // makes no grammatical promise reads right over both.
+  fit: 'What we look for',
   extra: 'Strong candidates may also have:',
   pay: 'Compensation',
   logistics: 'Logistics',
@@ -576,13 +580,21 @@ export const aboutCopperhead: string[] = [
  * closing date appear only when the role has them.
  */
 export function roleLogistics(role: Role): [string, string][] {
-  const day = (iso: string) =>
-    new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+  // A bare date is read as UTC midnight so it cannot slip a day in any
+  // timezone. A full datetime is taken as written. Anything unparseable fails
+  // the build here rather than printing "Invalid Date" in front of a candidate.
+  const day = (iso: string) => {
+    const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T00:00:00Z` : iso);
+    if (Number.isNaN(d.getTime())) {
+      throw new Error(`[careers] ${role.slug}: cannot read the date '${iso}'`);
+    }
+    return d.toLocaleDateString('en-GB', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
       timeZone: 'UTC',
     });
+  };
   const rows: [string, string][] = [
     ['Location', role.location],
     [
@@ -599,6 +611,7 @@ export function roleLogistics(role: Role): [string, string][] {
   return rows;
 }
 
+/** Canonical path for a role page. */
 export const rolePath = (slug: string) => `/careers/${slug}/`;
 
 /**
@@ -619,10 +632,11 @@ const htmlList = (items: string[]) =>
 /**
  * The posting's description, as the full HTML Google asks for.
  *
- * Not `summary`. Google's JobPosting guidance wants the complete description
- * and rules out a summary or a restatement of the title, so sending the card
- * blurb is how a listing that renders four sections of real copy enters a job
- * index describing itself in one sentence. The headings come from
+ * Not `summary` alone. Google's JobPosting guidance wants the complete
+ * description and rules out a summary or a restatement of the title, so
+ * sending one sentence is how a listing that renders four sections of real copy
+ * enters a job index describing itself in one sentence. The summary leads About
+ * the role here exactly as it does on the page. The headings come from
  * ROLE_HEADINGS, the same object the role page reads, so the posting and the
  * page cannot drift into describing different jobs. Logistics stays out: every
  * fact in it already has a structured field of its own in the posting.
@@ -632,6 +646,7 @@ function jobDescriptionHtml(role: Role): string {
     `<h2>${ROLE_HEADINGS.company}</h2>`,
     aboutCopperhead.map((para) => `<p>${esc(para)}</p>`).join(''),
     `<h2>${ROLE_HEADINGS.role}</h2>`,
+    `<p>${esc(role.summary)}</p>`,
     role.context.map((para) => `<p>${esc(para)}</p>`).join(''),
     `<h2>${ROLE_HEADINGS.work}</h2>`,
     htmlList(role.work),
