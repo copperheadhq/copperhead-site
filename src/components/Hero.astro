@@ -85,8 +85,9 @@ const [latest] = [
 // the font subset carries nothing more.
 const lead = "Ask Copperhead to design ";
 // The adoption line under the box: the same build-time numbers RunDemo
-// captions the terminal with (stats.ts). Each half is left out when its fetch
-// came back empty, and the line with them.
+// captions the terminal with (stats.ts). A failed fetch there shows the last
+// recorded count rather than none, so neither half drops out of the line; the
+// null checks only matter if that module ever hands one back again.
 const showStats = stats.stars !== null || stats.downloads !== null;
 
 const ideas = [
