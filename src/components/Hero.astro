@@ -85,10 +85,8 @@ const [latest] = [
 // the font subset carries nothing more.
 const lead = "Ask Copperhead to design ";
 // The adoption line under the box: the same build-time numbers RunDemo
-// captions the terminal with (stats.ts). A failed fetch there shows the last
-// recorded count rather than none, so neither half drops out of the line; the
-// null checks only matter if that module ever hands one back again.
-const showStats = stats.stars !== null || stats.downloads !== null;
+// captions the terminal with (stats.ts). Both are always there: a failed fetch
+// shows the last recorded count rather than none.
 
 const ideas = [
   "a 6-layer i.MX 8M board with DDR4",
@@ -177,35 +175,27 @@ const ideas = [
              the hint saying how. The script writes the hint's words and turns
              it on (data-hint) only where there is an example on show. -->
         <div class="below">
-          {
-            showStats && (
-              <p class="proof">
-                {stats.stars !== null && (
-                  <a class="stat" href={links.repo} aria-label={`${stats.stars} stars on GitHub`}>
-                    <svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-                      <path
-                        fill="currentColor"
-                        d="M8 .5l2.3 4.66 5.15.75-3.72 3.63.88 5.13L8 12.34l-4.6 2.42.88-5.13L.55 5.9l5.15-.75L8 .5z"
-                      />
-                    </svg>
-                    <strong class="num">{compact(stats.stars)}</strong>
-                    <span class="lbl"><span class="long">GitHub </span>stars</span>
-                  </a>
-                )}
-                {stats.stars !== null && stats.downloads !== null && <span class="sep" aria-hidden="true" />}
-                {stats.downloads !== null && (
-                  <a
-                    class="stat"
-                    href={`https://www.npmjs.com/package/${pkg}`}
-                    aria-label={`${stats.downloads} installs a month on npm`}
-                  >
-                    <strong class="num">{compact(stats.downloads)}</strong>
-                    <span class="lbl">installs / month</span>
-                  </a>
-                )}
-              </p>
-            )
-          }
+          <p class="proof">
+            <a class="stat" href={links.repo} aria-label={`${stats.stars} stars on GitHub`}>
+              <svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M8 .5l2.3 4.66 5.15.75-3.72 3.63.88 5.13L8 12.34l-4.6 2.42.88-5.13L.55 5.9l5.15-.75L8 .5z"
+                />
+              </svg>
+              <strong class="num">{compact(stats.stars)}</strong>
+              <span class="lbl"><span class="long">GitHub </span>stars</span>
+            </a>
+            <span class="sep" aria-hidden="true" />
+            <a
+              class="stat"
+              href={`https://www.npmjs.com/package/${pkg}`}
+              aria-label={`${stats.downloads} installs a month on npm`}
+            >
+              <strong class="num">{compact(stats.downloads)}</strong>
+              <span class="lbl">installs / month</span>
+            </a>
+          </p>
 
           <p class="tab-hint" id="hero-tab-hint" hidden>
             Press <kbd>Tab</kbd> to edit this example or <kbd>Enter</kbd> to try it
