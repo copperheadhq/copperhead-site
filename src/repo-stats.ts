@@ -130,18 +130,32 @@ function parseCsv(text: string): Record<string, string>[] {
   });
 }
 
-async function fetchText(url: string): Promise<string | null> {
+async function get(url: string, withToken: boolean): Promise<Response | null> {
   try {
-    const res = await fetch(url, {
-      headers: ghToken ? { Authorization: `Bearer ${ghToken}` } : {},
+    return await fetch(url, {
+      headers: withToken && ghToken ? { Authorization: `Bearer ${ghToken}` } : {},
       // A build that cannot reach GitHub should lose a page, not hang. Without
       // this a stalled connection blocks the whole Cloudflare build behind a
-      // decorative page, and the timeout lands in the same catch as any other
+      // decorative page, and the timeout lands in the same place as any other
       // failure, so the result is the "not collecting yet" state.
       signal: AbortSignal.timeout(10_000),
     });
-    // 404 is the expected answer before the workflow's first run, not an error.
-    if (!res.ok) return null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchText(url: string): Promise<string | null> {
+  let res = await get(url, true);
+  // Everything read here is public, so the token can only take it down, as in
+  // stats.ts: an expired one turns raw.githubusercontent.com's answer for a
+  // file that exists into a 404. Retry once without it on any failure. The
+  // star fallback in stats.ts reads this module, so a bad token would
+  // otherwise cost the navbar its record as well as /stats/ its page.
+  if (!res?.ok && ghToken) res = await get(url, false);
+  // 404 is the expected answer before the workflow's first run, not an error.
+  if (!res?.ok) return null;
+  try {
     return await res.text();
   } catch {
     return null;
