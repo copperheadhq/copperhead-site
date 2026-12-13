@@ -260,20 +260,22 @@ const spoken = `Backed by ${backers.map((b) => b.name).join(', ')}`;
     margin-inline: auto;
     overflow: hidden;
     /* Feathered ends, so logos arrive and leave rather than being cut off at a
-       hard edge. Both properties, not just the standard one: WebKit still needs
-       the prefix for mask-image on this. */
+       hard edge. Keep the fade narrow: it is relative to the 1328px rail, so
+       an 8% fade hid about 106px and clipped the first lockup to "artups" on
+       the initial frame. Both properties, not just the standard one: WebKit
+       still needs the prefix for mask-image on this. */
     -webkit-mask-image: linear-gradient(
       to right,
       transparent,
-      #000 8%,
-      #000 92%,
+      #000 4%,
+      #000 96%,
       transparent
     );
     mask-image: linear-gradient(
       to right,
       transparent,
-      #000 8%,
-      #000 92%,
+      #000 4%,
+      #000 96%,
       transparent
     );
   }
